@@ -1,7 +1,7 @@
 import { noticeText, orders, policyVersion, samples } from './samples.js';
 
 const { createElement: h, useEffect, useRef, useState } = window.React;
-const tabs = { llm: 'LLM API', login: '소셜 로그인', flow: 'React 화면 흐름', privacy: '개인정보 동의·공지', payment: '토스 테스트 결제' };
+const tabs = { llm: 'LLM 채팅', login: '소셜 로그인', flow: 'React 화면 흐름', privacy: '개인정보 동의·공지', payment: '토스 테스트 결제' };
 const path = '/examples';
 const topic = () => Object.hasOwn(tabs, location.hash.slice(1)) ? location.hash.slice(1) : 'llm';
 const result = text => h('p', { className: 'result', role: 'status' }, text);
@@ -20,24 +20,100 @@ function Steps({ labels, current }) {
     h('li', { key: label, 'data-step': i + 1, 'aria-current': current === i ? 'step' : undefined }, label)));
 }
 
+function mockChat(history) {
+  const latest = history.at(-1).content;
+  const question = /어디|다음|어떻게|얼마나|그럼/.test(latest)
+    ? history.findLast(message => message.role === 'user' && /환불|취소|두 번|중복|리포트|안 열|승인|결제/.test(message.content))?.content ?? latest
+    : latest;
+  if (/환불|취소/.test(question)) return '주문 내역에서 해당 주문을 열고 환불 요청과 처리 상태를 확인해 보세요. 이 채팅에서는 실제 환불 여부를 조회할 수 없어요.';
+  if (/두 번|중복/.test(question)) return '주문 내역과 카드 승인 내역을 먼저 비교해 보세요. 같은 금액이 두 번 보이면 주문번호를 적어 고객센터에 문의해 주세요.';
+  if (/리포트|안 열|승인|결제/.test(question)) return '주문 내역에서 리포트 상태를 확인해 보세요. 준비 중이면 그 주문에서 기다리고, 완료된 뒤에는 리포트 열기 버튼을 눌러 주세요.';
+  return '공개 시연에서는 결제, 리포트 열람, 환불 문의를 연습할 수 있어요. 위 예시 중 하나를 골라 질문해 보세요.';
+}
+
 function Llm({ settings }) {
+  const [history, setHistory] = useState([]);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const log = useRef(null);
+  const composer = useRef(null);
+  const label = settings.llm ? settings.llmProvider : '모의 상담';
+  const approved = orders.filter(state => state !== 'declined').length;
+  const waiting = orders.filter(state => state === 'preparing').length;
+
+  useEffect(() => {
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [history, busy]);
+
+  async function send(event) {
+    event.preventDefault();
+    const content = draft.trim();
+    if (busy || !content) return;
+    const next = [...history, { role: 'user', content }];
+    setHistory(next);
+    setDraft('');
+    setError('');
+    setBusy(true);
+    try {
+      const messages = next.slice(-7).map(item => ({ ...item, content: item.content.slice(0, 400) }));
+      const reply = settings.llm ? (await request('chat', { messages })).reply : mockChat(next);
+      setHistory([...next, { role: 'assistant', content: reply }]);
+    } catch {
+      setHistory(history);
+      setDraft(content);
+      setError('응답을 받지 못했어요. 같은 질문을 다시 보내 보세요.');
+    } finally {
+      setBusy(false);
+      composer.current?.focus();
+    }
+  }
+
+  return h('section', { className: 'panel', 'aria-labelledby': 'llm-title' },
+    h('div', { className: 'chat-heading' }, h('h2', { id: 'llm-title' }, '리포트샵 고객 문의 채팅'),
+      h('span', { className: 'mode', title: settings.llm ? '로컬 서버에서 모델 호출' : '공개 예제의 시연용 답변' }, settings.llm ? `로컬 · ${label} 연결` : '모의 응답')),
+    h('div', { className: 'chat-layout' },
+      h('div', { className: 'chat-workspace' },
+        h('ul', { className: 'chat-log', role: 'log', 'aria-label': '대화 기록', ref: log },
+          h('li', { className: 'chat-bubble assistant' }, h('strong', null, '리포트샵'), '결제나 리포트에 관해 궁금한 점을 적어 주세요.'),
+          history.map((item, i) => h('li', { key: i, className: `chat-bubble ${item.role}` },
+            h('strong', null, item.role === 'user' ? '나' : label), item.content)),
+          busy && h('li', { className: 'chat-wait' }, '응답을 기다리는 중…')),
+        h('form', { className: 'chat-form', onSubmit: send },
+          h('label', { className: 'chat-sr-only', htmlFor: 'chat-message' }, '문의 메시지'),
+          h('input', { id: 'chat-message', ref: composer, value: draft, maxLength: 400, autoComplete: 'off', readOnly: busy,
+            placeholder: '예: 결제했는데 리포트가 안 열려요', onChange: e => setDraft(e.target.value) }),
+          h('button', { type: 'submit', className: 'primary', disabled: busy || !draft.trim() }, '보내기')),
+        error && h('p', { className: 'chat-error', role: 'alert' }, error)),
+      h('aside', { className: 'chat-examples' }, h('h3', null, '예시 질문'),
+        h('div', { className: 'chat-prompts' }, samples.map(item => h('button', { key: item.type, type: 'button', disabled: busy,
+          onClick: () => { setDraft(item.text); composer.current?.focus(); } }, item.type))),
+        h('hr'), h('h3', null, '가상 주문 기록'),
+        h('p', null, `주문 ${orders.length}건 · 승인 ${approved}건 · 제공 대기 ${waiting}건`),
+        h('small', null, '승인 여부는 주문 기록에서 확인합니다. 채팅에는 가상 정보만 입력하세요.'),
+        action('대화 지우기', () => { setHistory([]); setDraft(''); setError(''); composer.current?.focus(); }, busy || !history.length))),
+    h('details', null, h('summary', null, '기존 문의 분류 예제'), h(Classification, { settings })));
+}
+
+function Classification({ settings }) {
   const [index, setIndex] = useState(0);
   const [output, setOutput] = useState('가상 문의를 골라 분류해 보세요.');
   const [busy, setBusy] = useState(false);
   const declined = orders.filter(state => state === 'declined').length;
   const waiting = orders.filter(state => state === 'preparing').length;
+  const provider = settings.llmProvider ?? 'OpenAI';
 
   async function classify() {
     setBusy(true);
     try {
       const answer = settings.llm ? await request('classify', { index }) : samples[index];
-      setOutput(`${settings.llm ? 'OpenAI 응답' : '가상 모델 응답'} · ${answer.type}\n근거 · ${answer.evidence}`);
+      setOutput(`${settings.llm ? `${provider} 응답` : '가상 모델 응답'} · ${answer.type}\n근거 · ${answer.evidence}`);
     } catch (error) { setOutput(error.message); }
     finally { setBusy(false); }
   }
 
   return h('section', { className: 'panel', 'aria-labelledby': 'llm-title' },
-    h('span', { className: 'mode' }, settings.llm ? '로컬 · OpenAI 연결' : '모의 실습'),
+    h('span', { className: 'mode' }, settings.llm ? `로컬 · ${provider} 연결` : '모의 실습'),
     h('h2', { id: 'llm-title' }, '주문은 코드로 집계하고 문의는 LLM으로 분류하기'),
     h('div', { className: 'columns' },
       h('section', { className: 'box' }, h('h3', null, '주문 기록'),

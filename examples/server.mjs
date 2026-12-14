@@ -24,12 +24,12 @@ function redirect(res, location) {
   res.end();
 }
 
-async function requestBody(req) {
+async function requestBody(req, limit = 4096) {
   let bytes = 0;
   const chunks = [];
   for await (const chunk of req) {
     bytes += chunk.length;
-    if (bytes > 4096) return null;
+    if (bytes > limit) return null;
     chunks.push(chunk);
   }
   try { return JSON.parse(Buffer.concat(chunks)); }
@@ -41,7 +41,7 @@ export function demoServer(env = process.env, send = fetch) {
   const origin = `http://127.0.0.1:${port}`;
   const callback = `${origin}${base}/oauth/callback`;
   const oauth = Boolean(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET);
-  const llm = Boolean(env.OPENAI_API_KEY && env.OPENAI_MODEL);
+  const llmProvider = env.ANTHROPIC_API_KEY ? 'Claude' : env.OPENAI_API_KEY && env.OPENAI_MODEL ? 'OpenAI' : null;
   const channels = [];
   if (env.SOLAPI_API_KEY && env.SOLAPI_API_SECRET && /^010[0-9]{8}$/.test(env.SOLAPI_TEST_TO ?? '')) {
     if (/^\d{8,11}$/.test(env.SOLAPI_FROM ?? '') && /^https:\/\/[^\s]+$/.test(env.SOLAPI_POLICY_URL ?? '')) channels.push('sms');
@@ -58,24 +58,42 @@ export function demoServer(env = process.env, send = fetch) {
     return response.json();
   }
 
-  async function classify(index) {
-    const sample = samples[index];
-    const types = samples.map(item => item.type);
+  async function askClaude(messages, system, format) {
+    const reply = await provider('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: env.ANTHROPIC_MODEL || 'claude-haiku-4-5-20251001', max_tokens: 420, system, messages,
+        ...(format && { output_config: { format } }),
+      }),
+    });
+    return (reply.content ?? []).filter(item => item.type === 'text').map(item => item.text).join('').trim();
+  }
+
+  async function askOpenAI(input, instructions, format) {
     const reply = await provider('https://api.openai.com/v1/responses', {
       method: 'POST', headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: env.OPENAI_MODEL, store: false, max_output_tokens: 240,
-        instructions: '가상의 고객 문의를 주어진 유형 중 하나로 분류하고 근거가 되는 짧은 원문 그대로를 반환하세요. 실제 승인이나 환불 여부를 추정하지 마세요.',
-        input: sample.text,
-        text: { format: { type: 'json_schema', name: 'classification', strict: true, schema: {
-          type: 'object', properties: { type: { type: 'string', enum: types }, evidence: { type: 'string' } },
-          required: ['type', 'evidence'], additionalProperties: false,
-        } } },
+      body: JSON.stringify({ model: env.OPENAI_MODEL, store: false, max_output_tokens: 420, instructions, input,
+        ...(format && { text: { format } }),
       }),
     });
     const contents = (reply.output ?? []).filter(item => item.type === 'message').flatMap(item => item.content ?? []);
-    const data = JSON.parse(contents.filter(item => item.type === 'output_text').map(item => item.text).join(''));
-    if (!types.includes(data.type) || !data.evidence || !sample.text.includes(data.evidence)) throw new Error('Invalid classification');
+    return contents.filter(item => item.type === 'output_text').map(item => item.text).join('').trim();
+  }
+
+  async function classify(index) {
+    const sample = samples[index];
+    const types = samples.map(item => item.type);
+    const instructions = '가상의 고객 문의를 주어진 유형 중 하나로 분류하고 근거가 되는 짧은 원문 그대로를 반환하세요. 실제 승인이나 환불 여부를 추정하지 마세요.';
+    const schema = {
+      type: 'object', properties: { type: { type: 'string', enum: types }, evidence: { type: 'string' } },
+      required: ['type', 'evidence'], additionalProperties: false,
+    };
+    const format = { type: 'json_schema', schema };
+    const answer = llmProvider === 'Claude'
+      ? await askClaude([{ role: 'user', content: sample.text }], instructions, format)
+      : await askOpenAI(sample.text, instructions, { ...format, name: 'classification', strict: true });
+    const data = JSON.parse(answer);
+    if (!types.includes(data.type) || typeof data.evidence !== 'string' || !data.evidence || !sample.text.includes(data.evidence)) throw new Error('Invalid classification');
     return { type: data.type, evidence: data.evidence };
   }
 
@@ -112,7 +130,7 @@ export function demoServer(env = process.env, send = fetch) {
     }
     try {
       if (req.method === 'GET' && pathname === `${base}/api/settings`) {
-        return json(res, 200, { llm, oauth, user: sessions.get(session)?.login ?? '', channels });
+        return json(res, 200, { llm: Boolean(llmProvider), llmProvider, oauth, user: sessions.get(session)?.login ?? '', channels });
       }
       if (req.method === 'GET' && pathname === `${base}/oauth/start` && oauth) {
         const state = random();
@@ -153,10 +171,23 @@ export function demoServer(env = process.env, send = fetch) {
         res.setHeader('Set-Cookie', cookie('lesson_session', '', 0));
         return json(res, 200, { ok: true });
       }
-      if (req.method === 'POST' && pathname === `${base}/api/classify` && llm) {
+      if (req.method === 'POST' && pathname === `${base}/api/classify` && llmProvider) {
         const input = await requestBody(req);
         if (!Number.isInteger(input?.index) || !samples[input.index]) return json(res, 400, { message: '수업용 문의를 골라 주세요.' });
         return json(res, 200, await classify(input.index));
+      }
+      if (req.method === 'POST' && pathname === `${base}/api/chat` && llmProvider) {
+        const messages = (await requestBody(req, 10000))?.messages;
+        if (!Array.isArray(messages) || !messages.length || messages.length > 7 || messages.length % 2 === 0 ||
+            messages.some((item, i) => item?.role !== (i % 2 === 0 ? 'user' : 'assistant') ||
+              typeof item.content !== 'string' || !item.content.trim() || item.content.length > 400)) {
+          return json(res, 400, { message: '질문은 400자 이내로 적어 주세요.' });
+        }
+        const history = messages.map(({ role, content }) => ({ role, content }));
+        const instructions = '당신은 수업용 가상 리포트샵 고객 지원 도우미입니다. 고객은 주문 내역에서 결제·환불 상태를 보고, 리포트가 준비되면 같은 화면의 리포트 열기 버튼을 누릅니다. 이 서비스 정보와 대화에 근거해 쉬운 한국어로 세 문장 이내로 답하세요. 실제 주문 기록은 볼 수 없으므로 승인·환불 여부를 단정하지 마세요. 안내에 없는 메뉴나 대기 시간을 지어내지 말고, 개인정보나 카드 번호도 요청하지 마세요. 마크다운과 이모지 없이 평문으로 답하세요.';
+        const reply = llmProvider === 'Claude' ? await askClaude(history, instructions) : await askOpenAI(history, instructions);
+        if (!reply) throw new Error('Empty chat reply');
+        return json(res, 200, { reply });
       }
       if (req.method === 'POST' && pathname === `${base}/api/notice`) {
         const input = await requestBody(req);
