@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>결제 정책 연습장 · 테스트 주문</title>
+<link rel="stylesheet" href="/style.css">
+<main>
+  <p class="mode" id="mode">테스트 주문</p>
+  <h1>결제 정책 연습장</h1>
+  <p>승인, 거절, 중복 요청을 확인하는 수업용 가상 상품입니다.</p>
+  <div class="price"><span>연습장 1권</span><strong id="price">금액 확인 중</strong></div>
+  <div id="payment-method"></div>
+  <div id="agreement"></div>
+  <div class="actions">
+    <button id="pay" disabled>주문하기</button>
+    <button id="decline" class="secondary" hidden>승인 거절 실습</button>
+  </div>
+  <p role="status" id="note"></p>
+</main>
+<script type="module" src="/checkout.js"></script>
+</html>
