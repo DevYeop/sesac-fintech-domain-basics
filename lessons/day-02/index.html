@@ -530,6 +530,7 @@ body.editing [contenteditable] { outline-color: #3587ed; }
   const panels = slides.map(slide => slide.querySelector('.pv'));
   const toc = document.querySelector('#toc');
   const tocSummary = toc.querySelector('summary');
+  const contentsList = toc.querySelector('nav');
   const chapterGroups = [...toc.querySelectorAll('.chapter')];
   const links = Array.from(slides, (_, i) => toc.querySelector(`a[href="#${i + 1}"]`));
   const currentTitle = document.querySelector('#current-title');
@@ -620,7 +621,7 @@ body.editing [contenteditable] { outline-color: #3587ed; }
     links[page].setAttribute('aria-current', 'page');
     const chapter = links[page].closest('.chapter');
     if (revealChapter) chapter.open = true;
-    if (toc.open) currentContentsRow().scrollIntoView({ block: 'nearest' });
+    revealContentsRow();
 
     const note = active.dataset.note || '';
     notes.textContent = note;
@@ -636,7 +637,16 @@ body.editing [contenteditable] { outline-color: #3587ed; }
     return chapter.open ? link : chapter.querySelector('summary');
   }
 
+  function revealContentsRow() {
+    if (!toc.open || page === undefined) return;
+    const row = currentContentsRow().getBoundingClientRect();
+    const list = contentsList.getBoundingClientRect();
+    if (row.top < list.top) contentsList.scrollTop += row.top - list.top;
+    else if (row.bottom > list.bottom) contentsList.scrollTop += row.bottom - list.bottom;
+  }
+
   function setContentsLayout() { toc.open = !narrow.matches; }
+  toc.addEventListener('toggle', revealContentsRow);
   narrow.addEventListener('change', setContentsLayout);
   setContentsLayout();
   toc.addEventListener('click', event => {
@@ -865,5 +875,9 @@ body.editing [contenteditable] { outline-color: #3587ed; }
   const initialHash = hashIndex();
   const savedPage = read(':position');
   show(Number.isFinite(initialHash) ? initialHash : Number.isInteger(savedPage) ? savedPage : 0);
+  // The browser can restore scroll positions after the script selects the initial slide.
+  addEventListener('pageshow', () => {
+    requestAnimationFrame(() => requestAnimationFrame(revealContentsRow));
+  });
 })();
 </script></body></html>
