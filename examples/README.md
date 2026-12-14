@@ -2,6 +2,8 @@
 
 [브라우저에서 열기](https://sesac-fintech-domain-basics.vercel.app/examples/index.html) · [결제 교안 64장](https://sesac-fintech-domain-basics.vercel.app/#64)
 
+강사는 [시연 진행표와 사전 설정](INSTRUCTOR_DEMO.md) 순서대로 준비합니다.
+
 브라우저에 공개한 예제는 모의 모드로 동작합니다. 학생은 로그인이나 API 키 입력 없이 각 화면을 눌러 볼 수 있습니다. 교실에서 실제 공급자를 시연할 때는 강사가 로컬에서 자기 계정으로 실행합니다.
 
 | 주제 | 눌러 볼 것 | 강사 시연에서 비교할 것 |
