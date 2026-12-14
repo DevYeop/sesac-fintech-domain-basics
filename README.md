@@ -7,6 +7,7 @@
 | 핀테크 기초 기본 도메인 | [교안 처음부터](https://sesac-fintech-domain-basics.vercel.app/#1) · [토스 결제 64장](https://sesac-fintech-domain-basics.vercel.app/#64) | `index.html` |
 | 핀테크 PM과 AI 활용 | [수강생용 교안](https://sesac-fintech-domain-basics.vercel.app/lessons/pm-ai/index.html) | `lessons/pm-ai/` |
 | 문제 한 문장에서 MVP까지 | [기획 실습 교안](https://sesac-fintech-domain-basics.vercel.app/lessons/mvp/index.html) | `lessons/mvp/` |
+| 2일차 · 케이크 한 건으로 보는 핀테크 | [수업 장표](https://sesac-fintech-domain-basics.vercel.app/lessons/day-02/index.html) · [Claude Code 실습 자료](lessons/day-02/README.md) | `lessons/day-02/` |
 | LLM·소셜 로그인·React·개인정보·토스 | [브라우저 예제](https://sesac-fintech-domain-basics.vercel.app/examples/index.html) · [예제 소스와 실행법](examples/README.md) | `examples/` |
 | 강사용 시연 순서 | [30분 진행표와 사전 설정](examples/INSTRUCTOR_DEMO.md) | `examples/INSTRUCTOR_DEMO.md` |
 

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>동네 빵집 | 생일 케이크 예약</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fbf6ee; color: #29201b; font: 1rem/1.65 system-ui, sans-serif; }
+    main { width: min(100% - 2rem, 34rem); margin: 2rem auto; background: white; border: 1px solid #dccdbd; border-radius: 1rem; padding: clamp(1rem, 5vw, 2rem); }
+    h1 { margin: 0; line-height: 1.2; } .price { color: #673b25; font-size: 1.25rem; font-weight: 750; }
+    .field { display: grid; gap: .3rem; margin-block: 1rem; } .field input { width: 100%; min-width: 0; }
+    input:not([type="checkbox"]), button { font: inherit; padding: .5rem .65rem; border: 1px solid #9c7a64; border-radius: .35rem; }
+    button { background: #653923; color: white; cursor: pointer; }
+    :focus-visible { outline: 3px solid #225bb1; outline-offset: 2px; }
+    small { color: #5c4c43; } details { margin-top: 1rem; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>생일 케이크 예약</h1>
+  <p class="price">30,000원 · 매장 픽업</p>
+  <p>수업용 화면입니다. 실제 휴대폰 번호를 입력하지 마세요.</p>
+  <label class="field">픽업 시간 <input type="time"></label>
+  <label class="field">휴대폰 번호 (필수) <input type="tel" required placeholder="수업용 입력란">
+    <small>예약 확인과 준비 완료 안내에 씁니다.</small>
+  </label>
+  <p><label><input type="checkbox" checked> 홍보 문자 받기 (선택)</label></p>
+  <button type="button" id="preview">예약 화면 확인</button>
+  <p role="status" id="result"></p>
+  <details><summary>개인정보 처리방침 예시</summary><p>가상 예약 화면입니다. 입력 내용은 저장하거나 전송하지 않습니다.</p></details>
+</main>
+<script>
+  document.querySelector('#preview').addEventListener('click', () => {
+    document.querySelector('#result').textContent = '화면 확인 완료. 실제 예약이나 결제는 진행되지 않았습니다.';
+  });
+</script>
+</body>
+</html>
