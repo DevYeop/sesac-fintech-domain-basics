@@ -3,6 +3,7 @@ import pg from 'pg';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { confirmToss } from '../toss.js';
+import { registerSignup } from './signup.js';
 
 const product = { id: 'decision-sheet-v1', name: '결제 정책 연습장', amount: 3000 };
 const cakes = [
@@ -32,6 +33,7 @@ export function createApp(env = {}, { fetchImpl = fetch, db } = {}) {
   app.disable('x-powered-by');
   app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.use(express.json({ limit: '4kb' }));
+  if (env.CLASS_SIGNUP === '1' && !env.VERCEL) registerSignup(app);
   app.get('/api/product', (_req, res) => res.json({ product, mode, clientKey: mode === 'toss-test' ? ck : null }));
   app.get('/api/cakes', (_req, res) => res.json({ cakes, mode, clientKey: mode === 'toss-test' ? ck : null }));
   app.post('/api/orders', async (req, res) => {

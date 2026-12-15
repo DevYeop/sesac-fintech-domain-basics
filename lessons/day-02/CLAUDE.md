@@ -1,5 +1,7 @@
 # 2일차 케이크 예약 실습 지침
 
+- 오후 PoC, 환경 준비, 플랜 모드, 가입과 결제 요청에는 `/cake-poc`를 적용한다. 별도 설명 없이 환경 준비를 요청받으면 `afternoon.md` 기준으로 `payment-starter`의 서버부터 실행한다.
+
 - 이 폴더에서 수업을 진행한다. `README.md`는 세션 안내, `notebooklm.md`는 가상 사례, `summary.md`는 결과 기록이다.
 - 학생이 화면 작업을 요청하면 `starter/index.html`을 열고 `/cake-lesson` 절차를 따른다. 수업 장표 `index.html`은 발표용이다.
 - 예약 화면은 가상 데이터로 동작하는 정적 실습이다. 백엔드, 결제, 연락처 전송, API 키 입력이 필요 없는 구조를 유지한다.

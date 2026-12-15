@@ -8,6 +8,7 @@
   },
   "scripts": {
     "setup": "node setup.js",
+    "classroom": "node --env-file-if-exists=.env classroom.js",
     "start": "node --env-file-if-exists=.env local.js",
     "test": "node --test test/*.test.js"
   },

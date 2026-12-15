@@ -1,5 +1,7 @@
 # 2일차 · 케이크 예약 실습
 
+**오후 실습** · [환경 준비와 플랜 모드](afternoon.md) · [공개 GitHub 제출 양식](submission.md)
+
 [수업 장표](https://sesac-fintech-domain-basics.vercel.app/lessons/day-02/index.html) · [가상 예약 화면](starter/index.html) · [NotebookLM에 넣을 기획안과 질문](notebooklm.md) · [요약 노트 양식](summary.md)
 
 | 시간 | 장표 | 수업에서 남길 것 |
@@ -7,10 +9,10 @@
 | 09:00 | [01~11](index.html#1) | 매장 결제와 온라인 예약 비교, 핵심 용어를 자기 말로 정리하기 |
 | 10:00 | [12~16](index.html#12) | 정산 예정일과 실제 입금을 어디서 확인할지 정리 |
 | 11:00 | [17~19](index.html#17) | 결제 결과에 따른 고객 안내와 부분취소, [케이크 테스트 결제](payment-lab.md) |
-| 13:00 | [20~22](index.html#20) | 금융거래 보고, 개인정보 동의와 제재 사례 |
-| 14:00 | [23~24](index.html#23) | 예약 폼 비교와 NotebookLM 법령 근거 확인 |
-| 15:00 | [25~27](index.html#25) | Claude Code로 예약 화면 한 곳 수정 |
-| 16:00 | [28~29](index.html#28) | GitHub 커밋과 Vercel 링크 또는 로컬 화면 |
+| 13:00 | [25~26](index.html#25) | Claude Code 기본 사용법, 환경 준비와 플랜 모드 |
+| 14:00 | [23~24](index.html#23), [27](index.html#27) | 처리방침과 선택 동의 기획·구현, NotebookLM 점검 |
+| 15:00 | [19](index.html#19), [27](index.html#27) | 회원 등록과 SQLite 기록, 토스 테스트 결제 확인 |
+| 16:00 | [28~29](index.html#28) | 공개 GitHub 제출과 개인정보 모의 심사 |
 | 17:00 | [30](index.html#30) | Q&A와 자기 말로 쓴 요약 세 줄 |
 
 ## 복제해서 바로 열기
