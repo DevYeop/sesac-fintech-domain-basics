@@ -458,8 +458,9 @@ body.editing [contenteditable] { outline-color: #3587ed; }
     .supported-slide{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:1.5em;align-items:start}
     .supported-slide .evidence-shot{margin:0;position:sticky;top:0}
     .supported-slide .evidence-shot img{width:100%;max-height:min(53vh,440px);border:1px solid #d6deea;border-radius:5px}
-    .supported-slide:has(.evidence-dialogs){grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
-    .supported-slide .evidence-dialogs img{max-height:min(58vh,510px)}
+    .supported-slide:has(.evidence-dialogs),.supported-slide:has(th:nth-child(4)){grid-template-columns:minmax(0,1fr)}
+    .supported-slide .evidence-dialogs{grid-row:1;position:static;width:min(100%,690px);margin-inline:auto}
+    .supported-slide .evidence-dialogs img{max-height:none}
     .supported-slide .evidence-contrast img{filter:contrast(1.13) saturate(1.08)}
     .supported-slide .table-wrap table{font-size:clamp(14px,1.3vw,21px)}
     .seller-example{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25em}
