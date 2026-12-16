@@ -4,6 +4,7 @@
 
 | 자료 | 열기 | 저장 위치 |
 | --- | --- | --- |
+| 목요일 핀테크 심화 · 디지털 콘텐츠 환불 | [수업 장표](https://sesac-fintech-domain-basics.vercel.app/lessons/thursday-fintech/index.html) | `lessons/thursday-fintech/` |
 | 핀테크 기초 기본 도메인 | [교안 처음부터](https://sesac-fintech-domain-basics.vercel.app/#1) · [토스 결제 64장](https://sesac-fintech-domain-basics.vercel.app/#64) | `index.html` |
 | 핀테크 PM과 AI 활용 | [수강생용 교안](https://sesac-fintech-domain-basics.vercel.app/lessons/pm-ai/index.html) | `lessons/pm-ai/` |
 | 문제 한 문장에서 MVP까지 | [기획 실습 교안](https://sesac-fintech-domain-basics.vercel.app/lessons/mvp/index.html) | `lessons/mvp/` |
