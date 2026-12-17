@@ -188,10 +188,11 @@ body.laser #laser,body.lasertmp #laser{display:block}body.laser,body.laser *,bod
 }
 
 body {
+  --contents-size: var(--contents-width, clamp(192px, 18.125vw, 258px));
   display: grid;
-  grid-template-columns: clamp(192px, 18.125vw, 258px) minmax(0, 1fr);
-  grid-template-rows: 34px minmax(0, 1fr);
-  grid-template-areas: 'contents bar' 'contents deck';
+  grid-template-columns: var(--contents-size) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'contents deck';
   height: 100dvh;
 }
 
@@ -251,38 +252,55 @@ body {
   color: var(--mut);
 }
 .contents .f > span.lesson-name { white-space: normal; }
-.lesson-number, .deck-position { font-family: var(--fm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lesson-number { font-family: var(--fm); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .lesson-number { font-size: 12px; }
 .contents :is(.f, summary):hover { background: #edf0f5; }
 .contents :is(.f, summary):focus-visible { outline-offset: -3px; }
 .contents .f[aria-current="page"] { border-left-color: var(--acc); color: #173d9e; background: #e7edfa; font-weight: 700; }
+.chapter:not([open]):has([aria-current="page"]) > summary { color: #173d9e; background: #e7edfa; }
 
-.deck-bar {
-  grid-area: bar;
-  min-width: 0;
-  display: flex;
-  align-items: stretch;
-  justify-content: space-between;
-  gap: 10px;
-  padding-right: 14px;
-  border-bottom: 1px solid var(--line);
-  background: var(--bg2);
-  font-size: 13px;
+.deck-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.deck-tab {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  margin-bottom: -1px;
-  padding: 0 14px;
-  border-top: 2px solid var(--acc);
-  border-right: 1px solid var(--line);
-  background: var(--bg);
-  color: var(--fg);
-  font-weight: 700;
+.contents-boundary {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: var(--contents-size);
+  z-index: 10;
 }
-#current-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.deck-position { flex: none; align-self: center; color: var(--mut); font-size: 12px; }
+#contents-resize {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -4px;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+#contents-resize:is(:hover, :focus-visible, :active) { background: #1749ce32; }
+#contents-toggle {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 38px;
+  border: 1px solid #b8c8e0;
+  border-radius: 8px;
+  background: #fff;
+  color: #173d9e;
+  font: 700 23px/1 var(--fb);
+  cursor: pointer;
+}
+#contents-toggle:hover { background: #e7edfa; }
+@media (min-width: 861px) {
+  body.contents-collapsed { --contents-size: 20px; }
+  .contents-collapsed .contents { visibility: hidden; }
+  .contents-collapsed #contents-resize { display: none; }
+}
 
 #deck { grid-area: deck; min-width: 0; height: 100%; overflow: hidden; scroll-snap-type: none; }
 .slide { height: 100%; overflow: auto; scrollbar-width: thin; }
@@ -418,6 +436,7 @@ body.editing [contenteditable] { outline-color: #3587ed; }
     grid-template-areas: 'contents' 'deck';
   }
   .contents { border-right: 0; }
+  .contents-boundary { display: none; }
   .contents #toc, .contents nav { height: auto; }
   #toc > summary {
     display: list-item;
@@ -433,15 +452,6 @@ body.editing [contenteditable] { outline-color: #3587ed; }
   }
   .contents nav { max-height: 37dvh; border-bottom: 1px solid var(--line); }
   .chapter summary, .contents .f { min-height: 44px; padding-block: 12px; }
-  .deck-bar {
-    grid-area: contents;
-    align-self: start;
-    position: relative;
-    height: var(--mobile-bar);
-    margin-left: var(--contents-toggle);
-    padding-right: 9px;
-  }
-  .deck-tab { padding-inline: 9px; }
   .pv { padding-inline: clamp(20px, 6vw, 52px); }
 }
 
@@ -560,17 +570,20 @@ body.editing [contenteditable] { outline-color: #3587ed; }
 .cake-consent-law p { margin:.25rem 0; font-size:clamp(.9rem,1.45vw,1.13rem); }
 
 .toss-case-summary { margin:0; max-width:62rem; line-height:1.55; font-size:clamp(1.05rem,1.9vw,1.5rem); }
-</style></head><body><aside class="contents"><details id="toc" open><summary>목차</summary><nav aria-label="교안 목차"><p class="contents-label">핀테크 심화</p><details class="chapter" data-group="01 결제와 판매자 지급" open><summary>01 01 결제와 판매자 지급</summary><ol><li><a class="f" href="#1" aria-current="page"><span class="lesson-number" aria-hidden="true">01</span><span class="lesson-name">가맹점은 그대로인데 결제창을 어떻게 바꿀까</span></a></li><li><a class="f" href="#2"><span class="lesson-number" aria-hidden="true">02</span><span class="lesson-name">오늘 팔린 돈 중 지금 지급할 수 있는 돈은 얼마일까</span></a></li></ol></details><details class="chapter" data-group="02 은행 거래와 대출" open><summary>02 02 은행 거래와 대출</summary><ol><li><a class="f" href="#3"><span class="lesson-number" aria-hidden="true">03</span><span class="lesson-name">잔액은 줄었는데 송금 내역이 안 보인다면</span></a></li><li><a class="f" href="#4"><span class="lesson-number" aria-hidden="true">04</span><span class="lesson-name">이자 받기 버튼을 두 번 누르면 어떻게 될까</span></a></li><li><a class="f" href="#5"><span class="lesson-number" aria-hidden="true">05</span><span class="lesson-name">대출 신청은 왜 외부 기관에서 막힐까</span></a></li><li><a class="f" href="#6"><span class="lesson-number" aria-hidden="true">06</span><span class="lesson-name">원화가 빠졌는데 달러가 안 들어오면</span></a></li></ol></details><details class="chapter" data-group="03 증권 주문과 시세" open><summary>03 03 증권 주문과 시세</summary><ol><li><a class="f" href="#7"><span class="lesson-number" aria-hidden="true">07</span><span class="lesson-name">애플 한 주를 주문했다고 바로 내 주식이 될까</span></a></li><li><a class="f" href="#8"><span class="lesson-number" aria-hidden="true">08</span><span class="lesson-name">앱에 보이는 시세는 언제 받은 값인가</span></a></li></ol></details><details class="chapter" data-group="04 고객 확인과 금융 데이터" open><summary>04 04 고객 확인과 금융 데이터</summary><ol><li><a class="f" href="#9"><span class="lesson-number" aria-hidden="true">09</span><span class="lesson-name">신분증 확인이 실패한 고객에게 뭘 보여줄까</span></a></li><li><a class="f" href="#10"><span class="lesson-number" aria-hidden="true">10</span><span class="lesson-name">보이스피싱이 의심되면 경고와 차단 중 무엇을 할까</span></a></li><li><a class="f" href="#11"><span class="lesson-number" aria-hidden="true">11</span><span class="lesson-name">마이데이터가 금리 인하 신청으로 이어질 때</span></a></li></ol></details><details class="chapter" data-group="45분 수업 조합" open><summary>05 45분 수업 조합</summary><ol><li><a class="f" href="#12"><span class="lesson-number" aria-hidden="true">12</span><span class="lesson-name">45분 수업 조합</span></a></li></ol></details></nav></details></aside><div class="deck-bar" role="group" aria-label="현재 장" aria-live="polite" aria-atomic="true"><div class="deck-tab"><span id="current-title" title="가맹점은 그대로인데 결제창을 어떻게 바꿀까">가맹점은 그대로인데 결제창을 어떻게 바꿀까</span></div><span class="deck-position"><span id="current-page">01</span> / 12</span></div><main id="deck" aria-label="교안 장표" data-key="fintech-lesson-deck:fintech-toss-cases"><section class="slide" data-note="취소·실패·특정 옵션을 쓰는 주문도 비교합니다. 인터페이스가 같아도 고객과 가맹점이 체감하는 동작이 달라질 수 있습니다." aria-label="가맹점은 그대로인데 결제창을 어떻게 바꿀까"><div class="pv rv"><h1 class="ttl">가맹점은 그대로인데 결제창을 어떻게 바꿀까</h1><p class="toss-case-summary">토스페이먼츠는 오래된 결제창을 다시 만들면서 가맹점이 보내는 요청값의 처리와 화면 로직을 정리하고, 서비스가 이어지도록 전환 전략을 마련했습니다.</p><div class="route" role="img" aria-label="가맹점 요청 → 결제 기능 판단 → 결제창과 결과 응답"><div class="cd "><div class="nm">가맹점 요청</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">결제 기능 판단</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">결제창과 결과 응답</div></div></div><p class="cake-task"><strong>실습</strong> · 새 결제창에서 예전 주문도 문제없이 처리되는지 보려면 정상 승인 외에 어떤 주문 세 건을 비교할까요?</p><p class="src"><a href="https://www.youtube.com/watch?v=MiMgVyAJQ-Q" target="_blank" rel="noopener noreferrer">TMC25 공식 영상</a> · <a href="https://toss.tech/article/payments-legacy-2" target="_blank" rel="noopener noreferrer">토스 기술 블로그</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="금액은 수업용입니다. ‘오늘 매출’, ‘아직 정산 중’, ‘지급 가능’의 의미와 기준 시각을 구분합니다." hidden inert aria-label="오늘 팔린 돈 중 지금 지급할 수 있는 돈은 얼마일까"><div class="pv rv"><h1 class="ttl">오늘 팔린 돈 중 지금 지급할 수 있는 돈은 얼마일까</h1><p class="toss-case-summary">토스페이먼츠 지급대행은 쇼핑몰을 대신해 입점 판매자에게 정산금을 지급합니다. 공식 가이드는 정산 대기 금액과 지급 가능한 잔액을 구분합니다.</p><div class="route" role="img" aria-label="판매 발생 → 정산 대기 → 지급 가능 잔액 → 판매자 지급"><div class="cd "><div class="nm">판매 발생</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">정산 대기</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">지급 가능 잔액</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">판매자 지급</div></div></div><p class="cake-task"><strong>실습</strong> · 정산 대기 60만 원, 지급 가능 40만 원일 때 판매자가 50만 원 지급을 요청합니다. 화면에 무엇을 보여주고 어떻게 안내할까요?</p><p class="src"><a href="https://www.youtube.com/watch?v=Mi0Tkhl67PI" target="_blank" rel="noopener noreferrer">토스페이먼츠 공식 영상</a> · <a href="https://docs.tosspayments.com/guides/v2/payouts" target="_blank" rel="noopener noreferrer">지급대행 개발자 가이드</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="화면의 조회 데이터와 실제 거래 상태를 구분합니다. 앱 내역이 늦다는 사실만으로 송금 실패를 확정할 수 없습니다." hidden inert aria-label="잔액은 줄었는데 송금 내역이 안 보인다면"><div class="pv rv"><h1 class="ttl">잔액은 줄었는데 송금 내역이 안 보인다면</h1><p class="toss-case-summary">토스뱅크는 은행 원장의 거래내역과 앱에서 빠르게 보여주는 거래내역이 어긋날 수 있는 상황을 다뤘습니다.</p><div class="route" role="img" aria-label="송금 요청 → 은행 원장 반영 → 앱 거래내역 갱신"><div class="cd "><div class="nm">송금 요청</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">은행 원장 반영</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">앱 거래내역 갱신</div></div></div><p class="cake-task"><strong>실습</strong> · 잔액이 줄고 내역에는 송금이 아직 없습니다. 고객에게 보여줄 상태 문구와 확인 버튼을 정합니다.</p><p class="src"><a href="https://www.youtube.com/watch?v=v9rcKpUZw4o" target="_blank" rel="noopener noreferrer">SLASH22 공식 영상</a> · <a href="https://static.toss.im/assets/homepage/slash22/pt-session/SLASH22_%EC%9D%B4%EC%9D%91%EC%A4%80%EB%8B%98.pdf" target="_blank" rel="noopener noreferrer">토스 발표자료</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="중복 클릭 방지와 서버의 중복 지급 방지는 다른 층에서 동작합니다. 버튼을 잠가도 재접속 이후에는 서버 기록을 확인해야 합니다." hidden inert aria-label="이자 받기 버튼을 두 번 누르면 어떻게 될까"><div class="pv rv"><h1 class="ttl">이자 받기 버튼을 두 번 누르면 어떻게 될까</h1><p class="toss-case-summary">토스뱅크는 요청이 많이 몰리는 ‘지금 이자 받기’를 코어뱅킹에서 별도 서비스로 분리했습니다. 발표는 이자 지급 기록과 요청 중복을 처리하는 과정도 다룹니다.</p><div class="route" role="img" aria-label="이자 지급 요청 → 지급 처리·기록 → 같은 요청의 결과 확인"><div class="cd "><div class="nm">이자 지급 요청</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">지급 처리·기록</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">같은 요청의 결과 확인</div></div></div><p class="cake-task"><strong>실습</strong> · 이자 지급 직후 앱이 끊겼습니다. 고객이 다시 열었을 때 안내할 내용과 운영자가 확인할 기록을 각각 정합니다.</p><p class="src"><a href="https://toss.im/slash-23/session-detail/A1-8" target="_blank" rel="noopener noreferrer">SLASH23 공식 세션</a> · <a href="https://toss.tech/article/22563" target="_blank" rel="noopener noreferrer">토스 기술 블로그</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="대기, 심사 불가, 대출 거절을 서로 다른 상태로 설명합니다." hidden inert aria-label="대출 신청은 왜 외부 기관에서 막힐까"><div class="pv rv"><h1 class="ttl">대출 신청은 왜 외부 기관에서 막힐까</h1><p class="toss-case-summary">토스뱅크는 대출 신청이 몰렸을 때 외부 기관의 처리 가능 범위에 맞춰 요청량을 조절했습니다.</p><div class="route" role="img" aria-label="신청 접수 → 외부 정보 조회 → 심사 → 결과 안내"><div class="cd "><div class="nm">신청 접수</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">외부 정보 조회</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">심사</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">결과 안내</div></div></div><p class="cake-task"><strong>실습</strong> · 외부 조회만 지연됩니다. 신청자가 앱을 닫았다 돌아왔을 때 보여줄 상태와 다시 신청할 수 있는 조건을 정합니다.</p><p class="src"><a href="https://www.youtube.com/watch?v=SLamxuykpnw" target="_blank" rel="noopener noreferrer">SLASH22 공식 영상</a> · <a href="https://toss.im/slash-22/sessions/2-7" target="_blank" rel="noopener noreferrer">토스 공식 세션 목록</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="응답이 없으면 입금 성공 여부를 아직 모릅니다. 확인 전 재시도나 반환을 확정하면 금액이 어긋날 수 있습니다." hidden inert aria-label="원화가 빠졌는데 달러가 안 들어오면"><div class="pv rv"><h1 class="ttl">원화가 빠졌는데 달러가 안 들어오면</h1><p class="toss-case-summary">SLASH24는 분리된 원화·외화 계좌에 걸친 환전과, 중간 단계가 실패했을 때 처리한 거래를 되돌리는 보상 트랜잭션을 다룹니다.</p><div class="route" role="img" aria-label="원화 출금 → 외화 입금 요청 → 성공 확인 또는 상태 조회·복구"><div class="cd "><div class="nm">원화 출금</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">외화 입금 요청</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">성공 확인 또는 상태 조회·복구</div></div></div><p class="cake-task"><strong>실습</strong> · 외화 입금 응답을 받지 못한 팀에게 ‘즉시 원화 반환’과 ‘양쪽 기록 확인 후 처리’ 두 선택지를 줍니다. 고객 안내까지 정합니다.</p><p class="src"><a href="https://www.youtube.com/watch?v=xpwRTu47fqY" target="_blank" rel="noopener noreferrer">SLASH24 공식 영상</a> · <a href="https://toss.im/slash-24/sessions/24" target="_blank" rel="noopener noreferrer">공식 세션</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="접수와 체결을 비교합니다. 한 차례에 전부 체결되는 경우와 일부 수량만 체결된 경우도 따로 생각합니다." hidden inert aria-label="애플 한 주를 주문했다고 바로 내 주식이 될까"><div class="pv rv"><h1 class="ttl">애플 한 주를 주문했다고 바로 내 주식이 될까</h1><p class="toss-case-summary">토스증권은 해외주식 주문이 외부 브로커를 거치는 과정에서 여러 주문을 안전하게 처리하고 브로커 장애의 영향을 줄이는 방법을 공개했습니다.</p><div class="route" role="img" aria-label="앱 주문 접수 → 브로커 전달 → 체결 상태 확인"><div class="cd "><div class="nm">앱 주문 접수</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">브로커 전달</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">체결 상태 확인</div></div></div><p class="cake-task"><strong>실습</strong> · 브로커의 응답이 끊겼습니다. 주문 상태를 어떻게 표시하고, 언제 재주문을 허용할까요?</p><p class="src"><a href="https://www.youtube.com/watch?v=UOWy6zdsD-c" target="_blank" rel="noopener noreferrer">SLASH22 공식 영상</a> · <a href="https://toss.im/slash-22/sessions/2-7" target="_blank" rel="noopener noreferrer">공식 세션</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="30초는 실습 조건입니다. 호가나 최근 거래가와 내 주문의 체결 가격을 구분합니다." hidden inert aria-label="앱에 보이는 시세는 언제 받은 값인가"><div class="pv rv"><h1 class="ttl">앱에 보이는 시세는 언제 받은 값인가</h1><p class="toss-case-summary">토스증권은 거래소에서 들어온 시세를 앱 기능에 전달하는 과정과 시세 플랫폼을 안정화할 때 고려한 내용을 설명했습니다.</p><div class="route" role="img" aria-label="거래소 시세 → 증권사 시세 플랫폼 → 앱의 가격과 갱신 시각"><div class="cd "><div class="nm">거래소 시세</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">증권사 시세 플랫폼</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">앱의 가격과 갱신 시각</div></div></div><p class="cake-task"><strong>실습</strong> · 시세가 30초째 갱신되지 않습니다. 차트와 주문 화면에 각각 어떤 문구와 시각을 표시할까요?</p><p class="src"><a href="https://www.youtube.com/watch?v=SF7eqlL0mjw" target="_blank" rel="noopener noreferrer">SLASH23 공식 영상</a> · <a href="https://toss.im/slash-23/session-detail/B1-7" target="_blank" rel="noopener noreferrer">공식 세션</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="고객이 바로 해결할 수 있는 촬영 오류와 추가 심사가 필요한 상태를 구분합니다." hidden inert aria-label="신분증 확인이 실패한 고객에게 뭘 보여줄까"><div class="pv rv"><h1 class="ttl">신분증 확인이 실패한 고객에게 뭘 보여줄까</h1><p class="toss-case-summary">토스뱅크는 비대면 고객 확인 과정에서 AI로 신분증 이미지를 점검하는 사례를 소개했습니다. 기술 블로그에는 촬영 품질이 낮을 때 재촬영을 안내하는 흐름도 나옵니다.</p><div class="route" role="img" aria-label="신분증 제출 → 품질 및 신원 확인 → 재촬영 안내 또는 추가 검토"><div class="cd "><div class="nm">신분증 제출</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">품질 및 신원 확인</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">재촬영 안내 또는 추가 검토</div></div></div><p class="cake-task"><strong>실습</strong> · 신분증 사진이 흐린 고객과 추가 확인이 필요한 고객에게 각각 어떤 다음 행동을 안내할까요?</p><p class="src"><a href="https://www.youtube.com/watch?v=9JGZxmZxAAM" target="_blank" rel="noopener noreferrer">SLASH23 공식 영상</a> · <a href="https://toss.tech/article/28229" target="_blank" rel="noopener noreferrer">토스 기술 블로그</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="정상 고객도 탐지될 수 있습니다. 위험 안내와 고객지원 경로가 함께 필요합니다. 실제 탐지 기준이나 임계값은 다루지 않습니다." hidden inert aria-label="보이스피싱이 의심되면 경고와 차단 중 무엇을 할까"><div class="pv rv"><h1 class="ttl">보이스피싱이 의심되면 경고와 차단 중 무엇을 할까</h1><p class="toss-case-summary">토스는 송금 전에 의심 계좌를 안내하는 기능을 소개합니다. 공식 보안 안내는 이상 패턴의 탐지와 모니터링 인력의 역할도 설명합니다.</p><div class="route" role="img" aria-label="거래 요청 → 위험 신호 확인 → 경고·추가 확인 또는 거래 제한"><div class="cd "><div class="nm">거래 요청</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">위험 신호 확인</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">경고·추가 확인 또는 거래 제한</div></div></div><p class="cake-task"><strong>실습</strong> · 고객이 낯선 계좌로 큰돈을 보내려 합니다. 안내 항목과 거래를 중단한 고객이 도움을 받을 경로를 정합니다.</p><p class="src"><a href="https://www.youtube.com/watch?v=LYr30x8VZ9c" target="_blank" rel="noopener noreferrer">토스 공식 영상</a> · <a href="https://support.toss.im/security" target="_blank" rel="noopener noreferrer">토스 보안 안내</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="이 사례는 공식 보도자료에 근거합니다. 자동 신청과 금융사의 승인 판단을 구분합니다." hidden inert aria-label="마이데이터가 금리 인하 신청으로 이어질 때"><div class="pv rv"><h1 class="ttl">마이데이터가 금리 인하 신청으로 이어질 때</h1><p class="toss-case-summary">토스의 공개 자료는 고객의 동의를 받은 금융정보를 바탕으로 신용 상태 개선 신호를 찾고, 금융사에 금리 인하를 요청하는 서비스를 소개합니다.</p><div class="route" role="img" aria-label="정보 연결 및 동의 → 상태 변화 확인 → 금융사에 신청 → 접수와 결정 결과 안내"><div class="cd "><div class="nm">정보 연결 및 동의</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">상태 변화 확인</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">금융사에 신청</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">접수와 결정 결과 안내</div></div></div><p class="cake-task"><strong>실습</strong> · 앱에서 ‘금리 인하 신청 완료’와 ‘금리 인하 승인’을 각각 어떤 문구로 보여줄까요?</p><p class="src"><a href="https://toss.im/newsroom/47731" target="_blank" rel="noopener noreferrer">토스 공식 발표</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="수업 목적에 맞는 조합 하나를 고릅니다." hidden inert aria-label="45분 수업 조합"><div class="pv rv"><h1 class="ttl">45분 수업 조합</h1><dl class="cake-rows"><div><dt>돈이 움직일 때</dt><dd>환전 10분, 거래내역 10분, 두 상태의 고객 안내 문구 설계 15분, 발표 10분.</dd></div><div><dt>고객이 주문할 때</dt><dd>해외주식 주문 10분, 시세 10분, 주문 접수·확인 중·부분 체결 화면 설계 15분, 발표 10분.</dd></div><div><dt>플랫폼을 운영할 때</dt><dd>결제창 교체 10분, 지급대행 10분, 판매자 잔액과 보류 상황 안내 설계 15분, 발표 10분.</dd></div></dl><p class="src"><a href="topics.md">Markdown · 전체 사례와 출처</a></p></div></section></main><aside id="notes" aria-label="발표자 메모"></aside><div id="toast" role="status"></div><div id="laser" aria-hidden="true" hidden></div><canvas id="ink" aria-hidden="true"></canvas><script>(() => {
+</style></head><body><aside class="contents"><details id="toc" open><summary>목차</summary><nav aria-label="교안 목차"><p class="contents-label">핀테크 심화</p><details class="chapter" data-group="01 결제와 판매자 지급" open><summary>01 01 결제와 판매자 지급</summary><ol><li><a class="f" href="#1" aria-current="page"><span class="lesson-number" aria-hidden="true">01</span><span class="lesson-name">가맹점은 그대로인데 결제창을 어떻게 바꿀까</span></a></li><li><a class="f" href="#2"><span class="lesson-number" aria-hidden="true">02</span><span class="lesson-name">오늘 팔린 돈 중 지금 지급할 수 있는 돈은 얼마일까</span></a></li></ol></details><details class="chapter" data-group="02 은행 거래와 대출" open><summary>02 02 은행 거래와 대출</summary><ol><li><a class="f" href="#3"><span class="lesson-number" aria-hidden="true">03</span><span class="lesson-name">잔액은 줄었는데 송금 내역이 안 보인다면</span></a></li><li><a class="f" href="#4"><span class="lesson-number" aria-hidden="true">04</span><span class="lesson-name">이자 받기 버튼을 두 번 누르면 어떻게 될까</span></a></li><li><a class="f" href="#5"><span class="lesson-number" aria-hidden="true">05</span><span class="lesson-name">대출 신청은 왜 외부 기관에서 막힐까</span></a></li><li><a class="f" href="#6"><span class="lesson-number" aria-hidden="true">06</span><span class="lesson-name">원화가 빠졌는데 달러가 안 들어오면</span></a></li></ol></details><details class="chapter" data-group="03 증권 주문과 시세" open><summary>03 03 증권 주문과 시세</summary><ol><li><a class="f" href="#7"><span class="lesson-number" aria-hidden="true">07</span><span class="lesson-name">애플 한 주를 주문했다고 바로 내 주식이 될까</span></a></li><li><a class="f" href="#8"><span class="lesson-number" aria-hidden="true">08</span><span class="lesson-name">앱에 보이는 시세는 언제 받은 값인가</span></a></li></ol></details><details class="chapter" data-group="04 고객 확인과 금융 데이터" open><summary>04 04 고객 확인과 금융 데이터</summary><ol><li><a class="f" href="#9"><span class="lesson-number" aria-hidden="true">09</span><span class="lesson-name">신분증 확인이 실패한 고객에게 뭘 보여줄까</span></a></li><li><a class="f" href="#10"><span class="lesson-number" aria-hidden="true">10</span><span class="lesson-name">보이스피싱이 의심되면 경고와 차단 중 무엇을 할까</span></a></li><li><a class="f" href="#11"><span class="lesson-number" aria-hidden="true">11</span><span class="lesson-name">마이데이터가 금리 인하 신청으로 이어질 때</span></a></li></ol></details><details class="chapter" data-group="45분 수업 조합" open><summary>05 45분 수업 조합</summary><ol><li><a class="f" href="#12"><span class="lesson-number" aria-hidden="true">12</span><span class="lesson-name">45분 수업 조합</span></a></li></ol></details></nav></details></aside><div class="contents-boundary"><div id="contents-resize" role="separator" tabindex="0" aria-label="목차 너비" aria-controls="toc" aria-orientation="vertical" aria-valuemin="172" aria-valuemax="430" aria-valuenow="258"></div><button type="button" id="contents-toggle" aria-controls="toc" aria-expanded="true" aria-label="목차 접기" title="목차 접기"><span aria-hidden="true">‹</span></button></div><div class="deck-status" role="status" aria-atomic="true"><span id="current-title">가맹점은 그대로인데 결제창을 어떻게 바꿀까</span> <span id="current-page">01</span> / 12</div><main id="deck" aria-label="교안 장표" data-key="fintech-lesson-deck:fintech-toss-cases"><section class="slide" data-note="취소·실패·특정 옵션을 쓰는 주문도 비교합니다. 인터페이스가 같아도 고객과 가맹점이 체감하는 동작이 달라질 수 있습니다." aria-label="가맹점은 그대로인데 결제창을 어떻게 바꿀까"><div class="pv rv"><h1 class="ttl">가맹점은 그대로인데 결제창을 어떻게 바꿀까</h1><p class="toss-case-summary">토스페이먼츠는 오래된 결제창을 다시 만들면서 가맹점이 보내는 요청값의 처리와 화면 로직을 정리하고, 서비스가 이어지도록 전환 전략을 마련했습니다.</p><div class="route" role="img" aria-label="가맹점 요청 → 결제 기능 판단 → 결제창과 결과 응답"><div class="cd "><div class="nm">가맹점 요청</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">결제 기능 판단</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">결제창과 결과 응답</div></div></div><p class="cake-task"><strong>실습</strong> · 새 결제창에서 예전 주문도 문제없이 처리되는지 보려면 정상 승인 외에 어떤 주문 세 건을 비교할까요?</p><p class="src"><a href="https://www.youtube.com/watch?v=MiMgVyAJQ-Q" target="_blank" rel="noopener noreferrer">TMC25 공식 영상</a> · <a href="https://toss.tech/article/payments-legacy-2" target="_blank" rel="noopener noreferrer">토스 기술 블로그</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="금액은 수업용입니다. ‘오늘 매출’, ‘아직 정산 중’, ‘지급 가능’의 의미와 기준 시각을 구분합니다." hidden inert aria-label="오늘 팔린 돈 중 지금 지급할 수 있는 돈은 얼마일까"><div class="pv rv"><h1 class="ttl">오늘 팔린 돈 중 지금 지급할 수 있는 돈은 얼마일까</h1><p class="toss-case-summary">토스페이먼츠 지급대행은 쇼핑몰을 대신해 입점 판매자에게 정산금을 지급합니다. 공식 가이드는 정산 대기 금액과 지급 가능한 잔액을 구분합니다.</p><div class="route" role="img" aria-label="판매 발생 → 정산 대기 → 지급 가능 잔액 → 판매자 지급"><div class="cd "><div class="nm">판매 발생</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">정산 대기</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">지급 가능 잔액</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">판매자 지급</div></div></div><p class="cake-task"><strong>실습</strong> · 정산 대기 60만 원, 지급 가능 40만 원일 때 판매자가 50만 원 지급을 요청합니다. 화면에 무엇을 보여주고 어떻게 안내할까요?</p><p class="src"><a href="https://www.youtube.com/watch?v=Mi0Tkhl67PI" target="_blank" rel="noopener noreferrer">토스페이먼츠 공식 영상</a> · <a href="https://docs.tosspayments.com/guides/v2/payouts" target="_blank" rel="noopener noreferrer">지급대행 개발자 가이드</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="화면의 조회 데이터와 실제 거래 상태를 구분합니다. 앱 내역이 늦다는 사실만으로 송금 실패를 확정할 수 없습니다." hidden inert aria-label="잔액은 줄었는데 송금 내역이 안 보인다면"><div class="pv rv"><h1 class="ttl">잔액은 줄었는데 송금 내역이 안 보인다면</h1><p class="toss-case-summary">토스뱅크는 은행 원장의 거래내역과 앱에서 빠르게 보여주는 거래내역이 어긋날 수 있는 상황을 다뤘습니다.</p><div class="route" role="img" aria-label="송금 요청 → 은행 원장 반영 → 앱 거래내역 갱신"><div class="cd "><div class="nm">송금 요청</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">은행 원장 반영</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">앱 거래내역 갱신</div></div></div><p class="cake-task"><strong>실습</strong> · 잔액이 줄고 내역에는 송금이 아직 없습니다. 고객에게 보여줄 상태 문구와 확인 버튼을 정합니다.</p><p class="src"><a href="https://www.youtube.com/watch?v=v9rcKpUZw4o" target="_blank" rel="noopener noreferrer">SLASH22 공식 영상</a> · <a href="https://static.toss.im/assets/homepage/slash22/pt-session/SLASH22_%EC%9D%B4%EC%9D%91%EC%A4%80%EB%8B%98.pdf" target="_blank" rel="noopener noreferrer">토스 발표자료</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="중복 클릭 방지와 서버의 중복 지급 방지는 다른 층에서 동작합니다. 버튼을 잠가도 재접속 이후에는 서버 기록을 확인해야 합니다." hidden inert aria-label="이자 받기 버튼을 두 번 누르면 어떻게 될까"><div class="pv rv"><h1 class="ttl">이자 받기 버튼을 두 번 누르면 어떻게 될까</h1><p class="toss-case-summary">토스뱅크는 요청이 많이 몰리는 ‘지금 이자 받기’를 코어뱅킹에서 별도 서비스로 분리했습니다. 발표는 이자 지급 기록과 요청 중복을 처리하는 과정도 다룹니다.</p><div class="route" role="img" aria-label="이자 지급 요청 → 지급 처리·기록 → 같은 요청의 결과 확인"><div class="cd "><div class="nm">이자 지급 요청</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">지급 처리·기록</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">같은 요청의 결과 확인</div></div></div><p class="cake-task"><strong>실습</strong> · 이자 지급 직후 앱이 끊겼습니다. 고객이 다시 열었을 때 안내할 내용과 운영자가 확인할 기록을 각각 정합니다.</p><p class="src"><a href="https://toss.im/slash-23/session-detail/A1-8" target="_blank" rel="noopener noreferrer">SLASH23 공식 세션</a> · <a href="https://toss.tech/article/22563" target="_blank" rel="noopener noreferrer">토스 기술 블로그</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="대기, 심사 불가, 대출 거절을 서로 다른 상태로 설명합니다." hidden inert aria-label="대출 신청은 왜 외부 기관에서 막힐까"><div class="pv rv"><h1 class="ttl">대출 신청은 왜 외부 기관에서 막힐까</h1><p class="toss-case-summary">토스뱅크는 대출 신청이 몰렸을 때 외부 기관의 처리 가능 범위에 맞춰 요청량을 조절했습니다.</p><div class="route" role="img" aria-label="신청 접수 → 외부 정보 조회 → 심사 → 결과 안내"><div class="cd "><div class="nm">신청 접수</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">외부 정보 조회</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">심사</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">결과 안내</div></div></div><p class="cake-task"><strong>실습</strong> · 외부 조회만 지연됩니다. 신청자가 앱을 닫았다 돌아왔을 때 보여줄 상태와 다시 신청할 수 있는 조건을 정합니다.</p><p class="src"><a href="https://www.youtube.com/watch?v=SLamxuykpnw" target="_blank" rel="noopener noreferrer">SLASH22 공식 영상</a> · <a href="https://toss.im/slash-22/sessions/2-7" target="_blank" rel="noopener noreferrer">토스 공식 세션 목록</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="응답이 없으면 입금 성공 여부를 아직 모릅니다. 확인 전 재시도나 반환을 확정하면 금액이 어긋날 수 있습니다." hidden inert aria-label="원화가 빠졌는데 달러가 안 들어오면"><div class="pv rv"><h1 class="ttl">원화가 빠졌는데 달러가 안 들어오면</h1><p class="toss-case-summary">SLASH24는 분리된 원화·외화 계좌에 걸친 환전과, 중간 단계가 실패했을 때 처리한 거래를 되돌리는 보상 트랜잭션을 다룹니다.</p><div class="route" role="img" aria-label="원화 출금 → 외화 입금 요청 → 성공 확인 또는 상태 조회·복구"><div class="cd "><div class="nm">원화 출금</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">외화 입금 요청</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">성공 확인 또는 상태 조회·복구</div></div></div><p class="cake-task"><strong>실습</strong> · 외화 입금 응답을 받지 못한 팀에게 ‘즉시 원화 반환’과 ‘양쪽 기록 확인 후 처리’ 두 선택지를 줍니다. 고객 안내까지 정합니다.</p><p class="src"><a href="https://www.youtube.com/watch?v=xpwRTu47fqY" target="_blank" rel="noopener noreferrer">SLASH24 공식 영상</a> · <a href="https://toss.im/slash-24/sessions/24" target="_blank" rel="noopener noreferrer">공식 세션</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="접수와 체결을 비교합니다. 한 차례에 전부 체결되는 경우와 일부 수량만 체결된 경우도 따로 생각합니다." hidden inert aria-label="애플 한 주를 주문했다고 바로 내 주식이 될까"><div class="pv rv"><h1 class="ttl">애플 한 주를 주문했다고 바로 내 주식이 될까</h1><p class="toss-case-summary">토스증권은 해외주식 주문이 외부 브로커를 거치는 과정에서 여러 주문을 안전하게 처리하고 브로커 장애의 영향을 줄이는 방법을 공개했습니다.</p><div class="route" role="img" aria-label="앱 주문 접수 → 브로커 전달 → 체결 상태 확인"><div class="cd "><div class="nm">앱 주문 접수</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">브로커 전달</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">체결 상태 확인</div></div></div><p class="cake-task"><strong>실습</strong> · 브로커의 응답이 끊겼습니다. 주문 상태를 어떻게 표시하고, 언제 재주문을 허용할까요?</p><p class="src"><a href="https://www.youtube.com/watch?v=UOWy6zdsD-c" target="_blank" rel="noopener noreferrer">SLASH22 공식 영상</a> · <a href="https://toss.im/slash-22/sessions/2-7" target="_blank" rel="noopener noreferrer">공식 세션</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="30초는 실습 조건입니다. 호가나 최근 거래가와 내 주문의 체결 가격을 구분합니다." hidden inert aria-label="앱에 보이는 시세는 언제 받은 값인가"><div class="pv rv"><h1 class="ttl">앱에 보이는 시세는 언제 받은 값인가</h1><p class="toss-case-summary">토스증권은 거래소에서 들어온 시세를 앱 기능에 전달하는 과정과 시세 플랫폼을 안정화할 때 고려한 내용을 설명했습니다.</p><div class="route" role="img" aria-label="거래소 시세 → 증권사 시세 플랫폼 → 앱의 가격과 갱신 시각"><div class="cd "><div class="nm">거래소 시세</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">증권사 시세 플랫폼</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">앱의 가격과 갱신 시각</div></div></div><p class="cake-task"><strong>실습</strong> · 시세가 30초째 갱신되지 않습니다. 차트와 주문 화면에 각각 어떤 문구와 시각을 표시할까요?</p><p class="src"><a href="https://www.youtube.com/watch?v=SF7eqlL0mjw" target="_blank" rel="noopener noreferrer">SLASH23 공식 영상</a> · <a href="https://toss.im/slash-23/session-detail/B1-7" target="_blank" rel="noopener noreferrer">공식 세션</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="고객이 바로 해결할 수 있는 촬영 오류와 추가 심사가 필요한 상태를 구분합니다." hidden inert aria-label="신분증 확인이 실패한 고객에게 뭘 보여줄까"><div class="pv rv"><h1 class="ttl">신분증 확인이 실패한 고객에게 뭘 보여줄까</h1><p class="toss-case-summary">토스뱅크는 비대면 고객 확인 과정에서 AI로 신분증 이미지를 점검하는 사례를 소개했습니다. 기술 블로그에는 촬영 품질이 낮을 때 재촬영을 안내하는 흐름도 나옵니다.</p><div class="route" role="img" aria-label="신분증 제출 → 품질 및 신원 확인 → 재촬영 안내 또는 추가 검토"><div class="cd "><div class="nm">신분증 제출</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">품질 및 신원 확인</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">재촬영 안내 또는 추가 검토</div></div></div><p class="cake-task"><strong>실습</strong> · 신분증 사진이 흐린 고객과 추가 확인이 필요한 고객에게 각각 어떤 다음 행동을 안내할까요?</p><p class="src"><a href="https://www.youtube.com/watch?v=9JGZxmZxAAM" target="_blank" rel="noopener noreferrer">SLASH23 공식 영상</a> · <a href="https://toss.tech/article/28229" target="_blank" rel="noopener noreferrer">토스 기술 블로그</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="정상 고객도 탐지될 수 있습니다. 위험 안내와 고객지원 경로가 함께 필요합니다. 실제 탐지 기준이나 임계값은 다루지 않습니다." hidden inert aria-label="보이스피싱이 의심되면 경고와 차단 중 무엇을 할까"><div class="pv rv"><h1 class="ttl">보이스피싱이 의심되면 경고와 차단 중 무엇을 할까</h1><p class="toss-case-summary">토스는 송금 전에 의심 계좌를 안내하는 기능을 소개합니다. 공식 보안 안내는 이상 패턴의 탐지와 모니터링 인력의 역할도 설명합니다.</p><div class="route" role="img" aria-label="거래 요청 → 위험 신호 확인 → 경고·추가 확인 또는 거래 제한"><div class="cd "><div class="nm">거래 요청</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">위험 신호 확인</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">경고·추가 확인 또는 거래 제한</div></div></div><p class="cake-task"><strong>실습</strong> · 고객이 낯선 계좌로 큰돈을 보내려 합니다. 안내 항목과 거래를 중단한 고객이 도움을 받을 경로를 정합니다.</p><p class="src"><a href="https://www.youtube.com/watch?v=LYr30x8VZ9c" target="_blank" rel="noopener noreferrer">토스 공식 영상</a> · <a href="https://support.toss.im/security" target="_blank" rel="noopener noreferrer">토스 보안 안내</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="이 사례는 공식 보도자료에 근거합니다. 자동 신청과 금융사의 승인 판단을 구분합니다." hidden inert aria-label="마이데이터가 금리 인하 신청으로 이어질 때"><div class="pv rv"><h1 class="ttl">마이데이터가 금리 인하 신청으로 이어질 때</h1><p class="toss-case-summary">토스의 공개 자료는 고객의 동의를 받은 금융정보를 바탕으로 신용 상태 개선 신호를 찾고, 금융사에 금리 인하를 요청하는 서비스를 소개합니다.</p><div class="route" role="img" aria-label="정보 연결 및 동의 → 상태 변화 확인 → 금융사에 신청 → 접수와 결정 결과 안내"><div class="cd "><div class="nm">정보 연결 및 동의</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">상태 변화 확인</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">금융사에 신청</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">접수와 결정 결과 안내</div></div></div><p class="cake-task"><strong>실습</strong> · 앱에서 ‘금리 인하 신청 완료’와 ‘금리 인하 승인’을 각각 어떤 문구로 보여줄까요?</p><p class="src"><a href="https://toss.im/newsroom/47731" target="_blank" rel="noopener noreferrer">토스 공식 발표</a> · <a href="topics.md">전체 자료</a></p></div></section><section class="slide" data-note="수업 목적에 맞는 조합 하나를 고릅니다." hidden inert aria-label="45분 수업 조합"><div class="pv rv"><h1 class="ttl">45분 수업 조합</h1><dl class="cake-rows"><div><dt>돈이 움직일 때</dt><dd>환전 10분, 거래내역 10분, 두 상태의 고객 안내 문구 설계 15분, 발표 10분.</dd></div><div><dt>고객이 주문할 때</dt><dd>해외주식 주문 10분, 시세 10분, 주문 접수·확인 중·부분 체결 화면 설계 15분, 발표 10분.</dd></div><div><dt>플랫폼을 운영할 때</dt><dd>결제창 교체 10분, 지급대행 10분, 판매자 잔액과 보류 상황 안내 설계 15분, 발표 10분.</dd></div></dl><p class="src"><a href="topics.md">Markdown · 전체 사례와 출처</a></p></div></section></main><aside id="notes" aria-label="발표자 메모"></aside><div id="toast" role="status"></div><div id="laser" aria-hidden="true" hidden></div><canvas id="ink" aria-hidden="true"></canvas><script>(() => {
   const deck = document.querySelector('#deck');
   const slides = [...deck.querySelectorAll('.slide')];
   const panels = slides.map(slide => slide.querySelector('.pv'));
   const toc = document.querySelector('#toc');
+  const contents = toc.closest('.contents');
   const tocSummary = toc.querySelector('summary');
   const contentsList = toc.querySelector('nav');
   const chapterGroups = [...toc.querySelectorAll('.chapter')];
   const links = Array.from(slides, (_, i) => toc.querySelector(`a[href="#${i + 1}"]`));
   const currentTitle = document.querySelector('#current-title');
   const currentPage = document.querySelector('#current-page');
+  const contentsToggle = document.querySelector('#contents-toggle');
+  const contentsResize = document.querySelector('#contents-resize');
   const notes = document.querySelector('#notes');
   const toast = document.querySelector('#toast');
   const narrow = matchMedia('(max-width: 860px)');
@@ -674,22 +687,84 @@ body.editing [contenteditable] { outline-color: #3587ed; }
   }
 
   function revealContentsRow() {
-    if (!toc.open || page === undefined) return;
+    if (!toc.open || page === undefined || (!narrow.matches && document.body.classList.contains('contents-collapsed'))) return;
     const row = currentContentsRow().getBoundingClientRect();
     const list = contentsList.getBoundingClientRect();
     if (row.top < list.top) contentsList.scrollTop += row.top - list.top;
     else if (row.bottom > list.bottom) contentsList.scrollTop += row.bottom - list.bottom;
   }
 
-  function setContentsLayout() { toc.open = !narrow.matches; }
+  const minContentsWidth = Number(contentsResize.getAttribute('aria-valuemin'));
+  const maxContentsWidth = Number(contentsResize.getAttribute('aria-valuemax'));
+  let dragPointer = null;
+
+  function setContentsWidth(width) {
+    const adjusted = Math.min(maxContentsWidth, Math.max(minContentsWidth, Math.round(width)));
+    contentsResize.setAttribute('aria-valuenow', String(adjusted));
+    document.body.style.setProperty('--contents-width', adjusted + 'px');
+    return adjusted;
+  }
+
+  function setContentsCollapsed(collapsed) {
+    document.body.classList.toggle('contents-collapsed', collapsed);
+    contentsToggle.setAttribute('aria-expanded', String(!collapsed));
+    const label = collapsed ? '목차 펼치기' : '목차 접기';
+    contentsToggle.setAttribute('aria-label', label);
+    contentsToggle.title = label;
+    contentsToggle.firstElementChild.textContent = collapsed ? '›' : '‹';
+    if (!collapsed) revealContentsRow();
+  }
+
+  const savedContentsWidth = read(':contents-width');
+  if (Number.isFinite(savedContentsWidth)) setContentsWidth(savedContentsWidth);
+  setContentsCollapsed(read(':contents-collapsed') === true);
+  contentsToggle.addEventListener('click', () => {
+    const collapsed = contentsToggle.getAttribute('aria-expanded') === 'true';
+    setContentsCollapsed(collapsed);
+    store(':contents-collapsed', collapsed);
+  });
+  contentsResize.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    contentsResize.focus({ preventScroll: true });
+    dragPointer = event.pointerId;
+    contentsResize.setPointerCapture(dragPointer);
+  });
+  contentsResize.addEventListener('pointermove', event => {
+    if (event.pointerId === dragPointer) setContentsWidth(event.clientX);
+  });
+  contentsResize.addEventListener('lostpointercapture', event => {
+    if (event.pointerId !== dragPointer) return;
+    dragPointer = null;
+    store(':contents-width', Number(contentsResize.getAttribute('aria-valuenow')));
+    revealContentsRow();
+  });
+  contentsResize.addEventListener('keydown', event => {
+    const width = contents.offsetWidth;
+    const target = { ArrowLeft: width - 24, ArrowRight: width + 24, Home: minContentsWidth, End: maxContentsWidth }[event.key];
+    if (!Number.isFinite(target)) return;
+    event.preventDefault();
+    store(':contents-width', setContentsWidth(target));
+    revealContentsRow();
+  });
+
+  function setContentsLayout() {
+    toc.open = !narrow.matches;
+    if (!narrow.matches && !document.body.style.getPropertyValue('--contents-width')) {
+      const width = contents.offsetWidth;
+      if (!document.body.classList.contains('contents-collapsed')) contentsResize.setAttribute('aria-valuenow', String(width));
+    }
+  }
   toc.addEventListener('toggle', revealContentsRow);
   narrow.addEventListener('change', setContentsLayout);
   setContentsLayout();
   toc.addEventListener('click', event => {
     const link = event.target.closest('a');
     if (!link || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const index = links.indexOf(link);
+    if (index < 0) return;
     event.preventDefault();
-    show(links.indexOf(link));
+    show(index);
     if (narrow.matches) {
       toc.open = false;
       tocSummary.focus();
