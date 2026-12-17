@@ -205,7 +205,7 @@ body {
   border-right: 1px solid var(--line);
   background: var(--bg2);
   word-break: keep-all;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 
 #toc > summary { display: none; }
@@ -287,27 +287,35 @@ body {
 #deck { grid-area: deck; min-width: 0; height: 100%; overflow: hidden; scroll-snap-type: none; }
 .slide { height: 100%; overflow: auto; scrollbar-width: thin; }
 .pv {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 1360px;
   min-height: 100%;
-  padding: clamp(30px, 6.6vh, 68px) clamp(30px, 6vw, 116px);
-  gap: clamp(.85rem, 3.1vh, 1.65rem);
+  margin-inline: auto;
+  padding: clamp(28px, 7.5vh, 88px) clamp(28px, 5.2vw, 88px) clamp(24px, 4.5vh, 56px);
+  justify-content: flex-start;
+  gap: clamp(16px, 3vh, 30px);
   background: transparent;
   overflow: visible;
   word-break: keep-all;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
+.pv :where(div, section, article, aside):has(> .route > .cd) { container-type: inline-size; }
 .slide[data-cover] {
-  --acc: #e0e9ff;
-  --fg: #fff;
-  --mut: #e0e9ff;
-  --line: #93aeff;
-  --wire: #b9ccff;
-  --bg2: #1742b2;
   color: var(--fg);
-  background: #1749ce;
+  background: var(--bg);
 }
-.ttl, .big, .big2 { letter-spacing: -.055em; text-wrap: balance; }
-.ttl { max-width: 920px; font-size: clamp(2rem, 4.15vw, 4.35rem); line-height: 1.23; }
-.big { max-width: 960px; font-size: clamp(2.75rem, 6.6vw, 6.25rem); line-height: 1.2; }
+.slide[data-cover] .pv { justify-content: center; padding-bottom: clamp(35px, 12vh, 105px); }
+.slide[data-cover] .pv::before {
+  content: '';
+  width: 58px;
+  height: 4px;
+  flex: none;
+  background: var(--acc);
+}
+.ttl, .big, .big2 { letter-spacing: -.04em; text-wrap: pretty; }
+.ttl { max-width: 1040px; font-size: clamp(1.85rem, 3.55vw, 3.35rem); line-height: 1.23; }
+.big { max-width: min(980px, 16ch); font-size: clamp(2.5rem, 6.25vw, 5.6rem); line-height: 1.14; }
 .sub, .sub2 { max-width: 860px; color: var(--mut); font-size: clamp(1.125rem, 1.9vw, 1.65rem); }
 .nm { font-size: clamp(1.125rem, 2.2vw, 1.8rem); line-height: 1.25; letter-spacing: -.035em; }
 .cd .nm { text-wrap: balance; }
@@ -344,6 +352,16 @@ body {
   height: 1px;
   background: var(--wire);
   font-size: 0;
+}
+.route:has(> .cd) { gap: clamp(6px, 1.3cqi, 14px); }
+.route:has(> .cd) + .route { margin-top: 0; }
+.route .cd .nm { font-size: clamp(16px, 4.1cqi, 27px); line-height: 1.34; text-wrap: balance; }
+.route:has(> .cd) > .ar { flex: 0 0 clamp(12px, 3.8cqi, 32px); min-width: 0; }
+@container (max-width: 410px) {
+  .route:has(> .cd) { flex-direction: column; align-items: stretch; gap: 6px; padding-inline-start: 12px; }
+  .route:has(> .cd) > .ar { flex: 0 0 12px; width: 1px; margin-inline-start: .45em; }
+  .route:has(> .cd) > .ar::after { top: auto; right: -3px; bottom: 1px; transform: rotate(135deg); }
+  .slide.on .route:has(> .cd) > .ar::before { display: none; }
 }
 .route > .ar::after {
   content: '';
@@ -1123,7 +1141,7 @@ body.editing [contenteditable] { outline-color: #3587ed; }
             <div class="job-row"><dt>수정 후 재시험</dt><dd>안내 문구를 바꿔 다시 시험한다. 왜 막혔는지 모르면 다음에 확인할 행동을 정한다.</dd></div>
           </dl>
           <div class="src mono">출처 · 공고 속 동료의 한마디 · <a class="lnk" href="https://toss.im/career/job-detail?job_id=7611090003" target="_blank" rel="noopener">토스뱅크</a></div>
-        </div></div></section><section class="slide" hidden inert aria-label="결제가 끊긴 자리에서 고객을 안내합니다"><div class="pv rv"><h1 class="ttl">결제가 끊긴 자리에서 고객을 안내합니다</h1><dl class="ux-cases"><div><dt>로그인 취소·실패</dt><dd>같은 주문으로 돌아와 다시 로그인할 수 있게 합니다.</dd></div><div><dt>가격 변경·주문 만료</dt><dd>바뀐 조건을 보여 주고 고객이 다시 확인한 뒤 결제창을 엽니다.</dd></div><div><dt>승인 응답 지연</dt><dd>‘결제 확인 중’이라고 알리고 같은 주문을 조회합니다.</dd></div><div><dt>결제는 됐는데 이용 불가</dt><dd>지금 상태와 주문번호, 문의 경로를 보여 줍니다.</dd></div></dl></div></section><section class="slide" hidden inert aria-label="화면에서 헤더와 사이드바를 찾습니다"><div class="pv rv"><h1 class="ttl">화면에서 헤더와 사이드바를 찾습니다</h1><p class="s">넓은 화면과 좁은 화면을 바꾼 뒤 각 영역을 눌러 보세요.</p><div class="ux-demo" data-ux-demo="Layout"></div><div class="src mono">출처 · <a class="lnk" href="https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/" target="_blank" rel="noopener">W3C · 버튼으로 메뉴 접기와 펼치기</a></div></div></section><section class="slide" hidden inert aria-label="모달은 답을 받고, 토스트는 결과를 알립니다"><div class="pv rv"><h1 class="ttl">모달은 답을 받고, 토스트는 결과를 알립니다</h1><p class="s">쿠폰을 적용할지 묻는 창과 저장 완료 알림을 각각 띄워 보세요.</p><div class="ux-demo" data-ux-demo="Overlay"></div><div class="src mono">출처 · <a class="lnk" href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/" target="_blank" rel="noopener">W3C · 모달과 키보드 조작</a></div></div></section><section class="slide" hidden inert aria-label="React 버튼 하나로 여러 상태를 표현합니다"><div class="pv rv"><h1 class="ttl">React 버튼 하나로 여러 상태를 표현합니다</h1><div class="ux-demo" data-ux-demo="ButtonExample"></div><p class="s">AI에게 버튼의 이름, 누를 수 있는 조건, 클릭 뒤 열 화면을 함께 적어 주세요.</p><div class="src mono">출처 · <a class="lnk" href="https://react-bootstrap-v2-bs5.netlify.app/docs/components/buttons/" target="_blank" rel="noopener">React-Bootstrap v2 · Button</a></div></div></section><section class="slide" hidden inert aria-label="핀테크를 고객이 하려는 일로 나눠 봅니다"><div class="pv rv"><h1 class="ttl">핀테크를 고객이 하려는 일로 나눠 봅니다</h1><p class="s">핀테크는 금융 서비스에 기술을 적용해 거래와 이용 방식을 바꾸는 분야입니다.</p><dl class="ux-cases market-costs"><div><dt>결제·송금</dt><dd>가게에 대금을 내거나 다른 사람에게 돈을 보냅니다.</dd></div><div><dt>자산관리·웰스테크</dt><dd>흩어진 자산과 소비를 확인하거나 투자에 도움을 받습니다.</dd></div><div><dt>대출·자금조달</dt><dd>대출을 신청·비교하거나 온라인 투자자와 자금 수요자를 연결합니다.</dd></div><div><dt>인터넷전문은행</dt><dd>예금·적금·이체·대출을 주로 비대면으로 이용합니다.</dd></div><div><dt>인슈어테크</dt><dd>보험을 살펴보고 가입하거나 앱에서 보험금을 청구합니다.</dd></div></dl><div class="src mono">출처 · <a class="lnk" href="https://www.fsc.go.kr/in090301/view?dicId=1695" target="_blank" rel="noopener">금융위원회 · 핀테크 정의</a> · <a class="lnk" href="https://www.mss.go.kr/cmm/fms/FileDown.do?atchFileId=FILE_000000001004040&amp;fileSn=1#page=7" target="_blank" rel="noopener">중소벤처기업부 · 핀테크 분야</a></div></div></section><section class="slide" hidden inert aria-label="용어를 보면 돈과 정보를 누가 다루는지 알 수 있습니다"><div class="pv rv"><h1 class="ttl">용어를 보면 돈과 정보를 누가 다루는지 알 수 있습니다</h1><dl class="ux-cases market-costs"><div><dt>PG · VAN</dt><dd>PG는 상점의 결제·정산을 대행합니다. VAN은 카드 승인 요청과 결과를 카드사로 중계합니다.</dd></div><div><dt>오픈뱅킹 · 마이데이터</dt><dd>오픈뱅킹은 표준 API로 계좌를 조회·이체합니다. 마이데이터는 고객이 전송을 요청한 금융정보를 모아 조회·관리합니다.</dd></div><div><dt>KYC · AML</dt><dd>KYC는 거래 고객의 신원 등을 확인하는 절차입니다. AML은 의심거래 보고 등을 포함하는 자금세탁방지 체계입니다.</dd></div><div><dt>FDS</dt><dd>이상거래 신호를 감지하는 시스템입니다. 위험 수준에 따라 추가 확인이나 거래 보류·차단을 할 수 있습니다.</dd></div></dl><div class="src mono">출처 · <a class="lnk" href="https://docs.tosspayments.com/guides/v2/get-started/online-payment" target="_blank" rel="noopener">토스페이먼츠 · 온라인 결제</a> · <a class="lnk" href="https://openapi.kftc.or.kr/service/openBanking" target="_blank" rel="noopener">금융결제원 · 오픈뱅킹</a> · <a class="lnk" href="https://www.fsc.go.kr/no010101/84780" target="_blank" rel="noopener">금융위 · 마이데이터</a> · <a class="lnk" href="https://kofiu.go.kr/kor/policy/amls05.do" target="_blank" rel="noopener">금융정보분석원 · 고객확인</a></div></div></section><section class="slide" hidden inert aria-label="네이버와 토스가 매장 계산대를 확보하고 있습니다"><div class="pv rv"><h1 class="ttl">네이버와 토스가 매장 계산대를 확보하고 있습니다</h1><div class="market-pair"><div class="market-box"><h2>네이버페이 커넥트</h2><strong class="market-number">10만 곳 돌파</strong><p>2026년 6월 발표 · 2025년 11월 정식 출시</p></div><div class="market-box"><h2>토스프론트</h2><ul class="market-bars" aria-label="토스프론트 설치 가맹점 2026년 추이"><li><span>3월</span><span class="market-track" aria-hidden="true"><i style="--fill:60.00%"></i></span><strong>30만 곳</strong></li><li><span>6월</span><span class="market-track" aria-hidden="true"><i style="--fill:80.00%"></i></span><strong>40만 곳</strong></li><li><span>9월</span><span class="market-track" aria-hidden="true"><i style="--fill:100.00%"></i></span><strong>50만 곳</strong></li></ul></div></div><p class="s">집계 시점이 다릅니다. 시장점유율을 보려면 같은 시점의 회사별 활성 단말기 수와 시장 전체 수가 필요합니다.</p><div class="src mono">출처 · <a class="lnk" href="https://www.yna.co.kr/view/AKR20260630044700017" target="_blank" rel="noopener">연합뉴스 · 커넥트 10만</a> · <a class="lnk" href="https://toss.im/tossfeed/article/tossplace-story-1" target="_blank" rel="noopener">토스피드 · 프론트 50만</a> · <a class="lnk" href="https://dealsite.co.kr/articles/169825" target="_blank" rel="noopener">딜사이트 · 토스 3·6·9월</a> · <a class="lnk" href="https://www.etoday.co.kr/news/view/2659484" target="_blank" rel="noopener">이투데이 · 12월 경쟁 보도</a></div></div></section><section class="slide" hidden inert aria-label="네이버는 검색과 리뷰를, 토스는 포스와 앱을 잇습니다"><div class="pv rv"><h1 class="ttl">네이버는 검색과 리뷰를, 토스는 포스와 앱을 잇습니다</h1><div class="market-lanes"><div><h2>네이버페이 커넥트</h2><div class="route" role="img" aria-label="네이버 검색과 예약에서 커넥트 결제 및 리뷰로 이어지는 경로"><span>검색·지도</span><span class="ar" aria-hidden="true">→</span><span>예약·주문</span><span class="ar" aria-hidden="true">→</span><span>매장 결제</span><span class="ar" aria-hidden="true">→</span><span>리뷰·쿠폰</span></div><p>점주는 새 손님이 가게를 찾고 다시 방문하는 데 쓸 수 있습니다.</p></div><div><h2>토스프론트·토스포스</h2><div class="route" role="img" aria-label="토스의 주문 관리와 매장 결제, 앱 혜택이 이어지는 경로"><span>주문·매출 관리</span><span class="ar" aria-hidden="true">→</span><span>매장 결제</span><span class="ar" aria-hidden="true">→</span><span>토스페이·페이스페이</span><span class="ar" aria-hidden="true">→</span><span>혜택·재방문</span></div><p>점주는 주문과 매출을 관리하고, 손님은 등록한 수단으로 결제합니다.</p></div></div><div class="src mono">출처 · <a class="lnk" href="https://www.navercorp.com/api/article/read/5424bdee-8b0f-4f03-b38f-a308a9381eb9/3Q26_Naver_Earnings_KOR_vF.pdf#page=5" target="_blank" rel="noopener">네이버 실적 자료 · 예약·솔루션</a> · <a class="lnk" href="https://toss.im/tossfeed/article/tossplace-story-1" target="_blank" rel="noopener">토스플레이스 · 포스와 앱</a> · <a class="lnk" href="https://www.samsungpop.com/common.do?cmd=down&amp;contentType=application%2Fpdf&amp;fileName=2020%2F2026112613000930K_02_01.pdf&amp;inlineYn=Y&amp;saveKey=research.pdf#page=11" target="_blank" rel="noopener">삼성증권 · 수익원 시나리오</a></div></div></section><section class="slide" hidden inert aria-label="‘여기 가면 20원’은 동네를 걷는 이유가 됩니다"><div class="pv rv"><h1 class="ttl">‘여기 가면 20원’은 동네를 걷는 이유가 됩니다</h1><div class="market-pair"><div class="market-box"><h2>토스 만보기 방문 미션</h2><strong class="market-number">한 곳에 20원</strong><p>2022년 공개 사례입니다. 지정 장소에 방문하면 포인트를 받고, 일부 제휴 매장에서는 결제 쿠폰도 쓸 수 있었습니다.</p></div><div class="market-box"><h2>당근 동네걷기</h2><strong class="market-number">가게 방문·사진·후기</strong><p>동네 가게를 찾아 사진이나 후기를 남기면 보물상자 혜택을 얻는 구조로 출시했습니다.</p></div></div><div class="src mono">출처 · <a class="lnk" href="https://toss.im/tossfeed/article/toss-manbogi" target="_blank" rel="noopener">토스피드 · 방문 미션</a> · <a class="lnk" href="https://www.kihasa.re.kr/api/kihasa/file/download?seq=20425#page=117" target="_blank" rel="noopener">보건사회연구원 · 20원 사례</a> · <a class="lnk" href="https://team.daangn.com/company/pr/archive/당근-걷는-일상에-혜택-더한-동네걷기-서비스-오픈/" target="_blank" rel="noopener">당근 · 동네걷기 출시</a></div></div></section><section class="slide" hidden inert aria-label="보상으로 사람이 왔다면 구매까지 따로 셉니다"><div class="pv rv"><h1 class="ttl">보상으로 사람이 왔다면 구매까지 따로 셉니다</h1><div class="route" role="img" aria-label="방문 보상 캠페인의 지표를 순서대로 보는 흐름"><span>혜택 노출</span><span class="ar" aria-hidden="true">→</span><span>미션 참여</span><span class="ar" aria-hidden="true">→</span><span>매장 방문</span><span class="ar" aria-hidden="true">→</span><span>결제·재방문</span></div><dl class="ux-cases"><div><dt>광고주가 받는 것</dt><dd>토스가 매체사에 배포한 상품 소개서에는 주변 고객에게 지도에서 매장을 보여 주고 쿠폰을 안내하는 제휴 상품이 있었습니다.</dd></div><div><dt>PM이 확인할 것</dt><dd>보상 지역과 비슷한 미집행 지역을 비교합니다. 리워드 비용은 추가 구매 건수와 주문당 마진에 대조합니다.</dd></div></dl><div class="src mono">출처 · <a class="lnk" href="https://e-ruda.net/uploads/bbspr/1659680936_%28%ED%86%A0%EC%8A%A4%29_%EA%B4%91%EA%B3%A0%EC%83%81%ED%92%88%EC%86%8C%EA%B0%9C%EC%84%9C_2208.pdf#page=26" target="_blank" rel="noopener">광고 상품 소개서 · 만보기 제휴</a> · <a class="lnk" href="https://business.daangn.com/notice/detail/419" target="_blank" rel="noopener">당근 · 지역 검색광고와 쿠폰</a></div></div></section><section class="slide" hidden inert aria-label="쿠팡파트너스는 링크로 발생한 인정 구매에 수수료를 지급합니다"><div class="pv rv"><h1 class="ttl">쿠팡파트너스는 링크로 발생한 인정 구매에 수수료를 지급합니다</h1><div class="route" role="img" aria-label="쿠팡파트너스 링크와 구매 인정부터 제작자 정산까지"><span>영상·블로그의 제휴 링크</span><span class="ar" aria-hidden="true">→</span><span>쿠팡에서 주문</span><span class="ar" aria-hidden="true">→</span><span>인정 거래 확인</span><span class="ar" aria-hidden="true">→</span><span>제작자에게 정산</span></div><div class="market-equation" aria-label="제휴 수익 예시"><span>인정 구매 <b>40건</b></span><span>× 건당 <b>5만 원</b></span><span>× 예시 수수료율 <b>3%</b></span><strong>= 6만 원</strong></div><p class="s">2024년 공식 가이드의 3%를 적용한 가상 예입니다. 실적 확정 때 취소·반품을 빼고, 적용률은 상품과 프로그램 조건을 확인합니다.</p><div class="src mono">출처 · <a class="lnk" href="https://partners.coupangcdn.com/partners-guide/partners-guide-20241216163254.pdf#page=13" target="_blank" rel="noopener">쿠팡파트너스 · 공식 정산 가이드</a> · <a class="lnk" href="https://influencers.coupang.com/announcements/203" target="_blank" rel="noopener">쿠팡 · 2026년 약관·운영정책 개정</a></div></div></section><section class="slide" hidden inert aria-label="3만 원 가상 수업권 주문"><div class="pv rv"><h1 class="ttl">3만 원 가상 수업권 주문</h1><div class="lesson-ticket"><span>가상 주문 · CLASS-001</span><strong>온라인 수업권</strong><span class="ticket-price">30,000원</span></div><p class="sub">결제는 승인됐고 이용권 발급은 실패한 상황입니다.</p></div></section><section class="slide" hidden inert aria-label="Claude에 전달할 가상 주문 조건"><div class="pv rv"><h1 class="ttl">Claude에 전달할 가상 주문 조건</h1><pre class="codeblk mono course-code">3만 원 가상 온라인 수업권 미리보기를 만들어 줘.
+        </div></div></section><section class="slide" hidden inert aria-label="결제가 끊긴 자리에서 고객을 안내합니다"><div class="pv rv"><h1 class="ttl">결제가 끊긴 자리에서 고객을 안내합니다</h1><dl class="ux-cases"><div><dt>로그인 취소·실패</dt><dd>같은 주문으로 돌아와 다시 로그인할 수 있게 합니다.</dd></div><div><dt>가격 변경·주문 만료</dt><dd>바뀐 조건을 보여 주고 고객이 다시 확인한 뒤 결제창을 엽니다.</dd></div><div><dt>승인 응답 지연</dt><dd>‘결제 확인 중’이라고 알리고 같은 주문을 조회합니다.</dd></div><div><dt>결제는 됐는데 이용 불가</dt><dd>지금 상태와 주문번호, 문의 경로를 보여 줍니다.</dd></div></dl></div></section><section class="slide" hidden inert aria-label="화면에서 헤더와 사이드바를 찾습니다"><div class="pv rv"><h1 class="ttl">화면에서 헤더와 사이드바를 찾습니다</h1><p class="s">넓은 화면과 좁은 화면을 바꾼 뒤 각 영역을 눌러 보세요.</p><div class="ux-demo" data-ux-demo="Layout"></div><div class="src mono">출처 · <a class="lnk" href="https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/" target="_blank" rel="noopener">W3C · 버튼으로 메뉴 접기와 펼치기</a></div></div></section><section class="slide" hidden inert aria-label="모달은 답을 받고, 토스트는 결과를 알립니다"><div class="pv rv"><h1 class="ttl">모달은 답을 받고, 토스트는 결과를 알립니다</h1><p class="s">쿠폰을 적용할지 묻는 창과 저장 완료 알림을 각각 띄워 보세요.</p><div class="ux-demo" data-ux-demo="Overlay"></div><div class="src mono">출처 · <a class="lnk" href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/" target="_blank" rel="noopener">W3C · 모달과 키보드 조작</a></div></div></section><section class="slide" hidden inert aria-label="React 버튼 하나로 여러 상태를 표현합니다"><div class="pv rv"><h1 class="ttl">React 버튼 하나로 여러 상태를 표현합니다</h1><div class="ux-demo" data-ux-demo="ButtonExample"></div><p class="s">AI에게 버튼의 이름, 누를 수 있는 조건, 클릭 뒤 열 화면을 함께 적어 주세요.</p><div class="src mono">출처 · <a class="lnk" href="https://react-bootstrap-v2-bs5.netlify.app/docs/components/buttons/" target="_blank" rel="noopener">React-Bootstrap v2 · Button</a></div></div></section><section class="slide" hidden inert aria-label="핀테크를 고객이 하려는 일로 나눠 봅니다"><div class="pv rv"><h1 class="ttl">핀테크를 고객이 하려는 일로 나눠 봅니다</h1><p class="s">핀테크는 금융 서비스에 기술을 적용해 거래와 이용 방식을 바꾸는 분야입니다.</p><dl class="ux-cases market-costs"><div><dt>결제·송금</dt><dd>가게에 대금을 내거나 다른 사람에게 돈을 보냅니다.</dd></div><div><dt>자산관리·웰스테크</dt><dd>흩어진 자산과 소비를 확인하거나 투자에 도움을 받습니다.</dd></div><div><dt>대출·자금조달</dt><dd>대출을 신청·비교하거나 온라인 투자자와 자금 수요자를 연결합니다.</dd></div><div><dt>인터넷전문은행</dt><dd>예금·적금·이체·대출을 주로 비대면으로 이용합니다.</dd></div><div><dt>인슈어테크</dt><dd>보험을 살펴보고 가입하거나 앱에서 보험금을 청구합니다.</dd></div></dl><div class="src mono">출처 · <a class="lnk" href="https://www.fsc.go.kr/in090301/view?dicId=1695" target="_blank" rel="noopener">금융위원회 · 핀테크 정의</a> · <a class="lnk" href="https://www.mss.go.kr/cmm/fms/FileDown.do?atchFileId=FILE_000000001004040&amp;fileSn=1#page=7" target="_blank" rel="noopener">중소벤처기업부 · 핀테크 분야</a></div></div></section><section class="slide" hidden inert aria-label="용어를 보면 돈과 정보를 누가 다루는지 알 수 있습니다"><div class="pv rv"><h1 class="ttl">용어를 보면 돈과 정보를 누가 다루는지 알 수 있습니다</h1><dl class="ux-cases market-costs"><div><dt>PG · VAN</dt><dd>PG는 상점의 결제·정산을 대행합니다. VAN은 카드 승인 요청과 결과를 카드사로 중계합니다.</dd></div><div><dt>오픈뱅킹 · 마이데이터</dt><dd>오픈뱅킹은 표준 API로 계좌를 조회·이체합니다. 마이데이터는 고객이 전송을 요청한 금융정보를 모아 조회·관리합니다.</dd></div><div><dt>KYC · AML</dt><dd>KYC는 거래 고객의 신원 등을 확인하는 절차입니다. AML은 의심거래 보고 등을 포함하는 자금세탁방지 체계입니다.</dd></div><div><dt>FDS</dt><dd>이상거래 신호를 감지하는 시스템입니다. 위험 수준에 따라 추가 확인이나 거래 보류·차단을 할 수 있습니다.</dd></div></dl><div class="src mono">출처 · <a class="lnk" href="https://docs.tosspayments.com/guides/v2/get-started/online-payment" target="_blank" rel="noopener">토스페이먼츠 · 온라인 결제</a> · <a class="lnk" href="https://openapi.kftc.or.kr/service/openBanking" target="_blank" rel="noopener">금융결제원 · 오픈뱅킹</a> · <a class="lnk" href="https://www.fsc.go.kr/no010101/84780" target="_blank" rel="noopener">금융위 · 마이데이터</a> · <a class="lnk" href="https://kofiu.go.kr/kor/policy/amls05.do" target="_blank" rel="noopener">금융정보분석원 · 고객확인</a></div></div></section><section class="slide" hidden inert aria-label="네이버와 토스가 매장 계산대를 확보하고 있습니다"><div class="pv rv"><h1 class="ttl">네이버와 토스가 매장 계산대를 확보하고 있습니다</h1><div class="market-pair"><div class="market-box"><h2>네이버페이 커넥트</h2><strong class="market-number">10만 곳 돌파</strong><p>2026년 6월 발표 · 2025년 11월 정식 출시</p></div><div class="market-box"><h2>토스프론트</h2><ul class="market-bars" aria-label="토스프론트 설치 가맹점 2026년 추이"><li><span>3월</span><span class="market-track" aria-hidden="true"><i style="--fill:60.00%"></i></span><strong>30만 곳</strong></li><li><span>6월</span><span class="market-track" aria-hidden="true"><i style="--fill:80.00%"></i></span><strong>40만 곳</strong></li><li><span>9월</span><span class="market-track" aria-hidden="true"><i style="--fill:100.00%"></i></span><strong>50만 곳</strong></li></ul></div></div><p class="s">집계 시점이 다릅니다. 시장점유율을 보려면 같은 시점의 회사별 활성 단말기 수와 시장 전체 수가 필요합니다.</p><div class="src mono">출처 · <a class="lnk" href="https://www.yna.co.kr/view/AKR20260630044700017" target="_blank" rel="noopener">연합뉴스 · 커넥트 10만</a> · <a class="lnk" href="https://toss.im/tossfeed/article/tossplace-story-1" target="_blank" rel="noopener">토스피드 · 프론트 50만</a> · <a class="lnk" href="https://dealsite.co.kr/articles/169825" target="_blank" rel="noopener">딜사이트 · 토스 3·6·9월</a> · <a class="lnk" href="https://www.etoday.co.kr/news/view/2659484" target="_blank" rel="noopener">이투데이 · 12월 경쟁 보도</a></div></div></section><section class="slide" hidden inert aria-label="네이버는 검색과 리뷰를, 토스는 포스와 앱을 잇습니다"><div class="pv rv"><h1 class="ttl">네이버는 검색과 리뷰를, 토스는 포스와 앱을 잇습니다</h1><div class="market-lanes"><div><h2>네이버페이 커넥트</h2><div class="route" role="img" aria-label="네이버 검색과 예약에서 커넥트 결제 및 리뷰로 이어지는 경로"><span>검색·지도</span><span class="ar" aria-hidden="true">→</span><span>예약·주문</span><span class="ar" aria-hidden="true">→</span><span>매장 결제</span><span class="ar" aria-hidden="true">→</span><span>리뷰·쿠폰</span></div><p>점주는 새 손님이 가게를 찾고 다시 방문하는 데 쓸 수 있습니다.</p></div><div><h2>토스프론트·토스포스</h2><div class="route" role="img" aria-label="토스의 주문 관리와 매장 결제, 앱 혜택이 이어지는 경로"><span>주문·매출 관리</span><span class="ar" aria-hidden="true">→</span><span>매장 결제</span><span class="ar" aria-hidden="true">→</span><span>토스페이·페이스페이</span><span class="ar" aria-hidden="true">→</span><span>혜택·재방문</span></div><p>점주는 주문과 매출을 관리하고, 손님은 등록한 수단으로 결제합니다.</p></div></div><div class="src mono">출처 · <a class="lnk" href="https://www.navercorp.com/api/article/read/5424bdee-8b0f-4f03-b38f-a308a9381eb9/3Q26_Naver_Earnings_KOR_vF.pdf#page=5" target="_blank" rel="noopener">네이버 실적 자료 · 예약·솔루션</a> · <a class="lnk" href="https://toss.im/tossfeed/article/tossplace-story-1" target="_blank" rel="noopener">토스플레이스 · 포스와 앱</a> · <a class="lnk" href="https://www.samsungpop.com/common.do?cmd=down&amp;contentType=application%2Fpdf&amp;fileName=2020%2F2026112613000930K_02_01.pdf&amp;inlineYn=Y&amp;saveKey=research.pdf#page=11" target="_blank" rel="noopener">삼성증권 · 수익원 시나리오</a></div></div></section><section class="slide" hidden inert aria-label="‘여기 가면 20원’은 동네를 걷는 이유가 됩니다"><div class="pv rv"><h1 class="ttl">‘여기 가면 20원’은 동네를 걷는 이유가 됩니다</h1><div class="market-pair"><div class="market-box"><h2>토스 만보기 방문 미션</h2><strong class="market-number">한 곳에 20원</strong><p>2022년 공개 사례입니다. 지정 장소에 방문하면 포인트를 받고, 일부 제휴 매장에서는 결제 쿠폰도 쓸 수 있었습니다.</p></div><div class="market-box"><h2>당근 동네걷기</h2><strong class="market-number">가게 방문·사진·후기</strong><p>동네 가게를 찾아 사진이나 후기를 남기면 보물상자 혜택을 얻는 구조로 출시했습니다.</p></div></div><div class="src mono">출처 · <a class="lnk" href="https://toss.im/tossfeed/article/toss-manbogi" target="_blank" rel="noopener">토스피드 · 방문 미션</a> · <a class="lnk" href="https://www.kihasa.re.kr/api/kihasa/file/download?seq=20425#page=117" target="_blank" rel="noopener">보건사회연구원 · 20원 사례</a> · <a class="lnk" href="https://team.daangn.com/company/pr/archive/당근-걷는-일상에-혜택-더한-동네걷기-서비스-오픈/" target="_blank" rel="noopener">당근 · 동네걷기 출시</a></div></div></section><section class="slide" hidden inert aria-label="보상으로 사람이 왔다면 구매까지 따로 셉니다"><div class="pv rv"><h1 class="ttl">보상으로 사람이 왔다면 구매까지 따로 셉니다</h1><div class="route" role="img" aria-label="방문 보상 캠페인의 지표를 순서대로 보는 흐름"><span>혜택 노출</span><span class="ar" aria-hidden="true">→</span><span>미션 참여</span><span class="ar" aria-hidden="true">→</span><span>매장 방문</span><span class="ar" aria-hidden="true">→</span><span>결제·재방문</span></div><dl class="ux-cases"><div><dt>광고주가 받는 것</dt><dd>토스가 매체사에 배포한 상품 소개서에는 주변 고객에게 지도에서 매장을 보여 주고 쿠폰을 안내하는 제휴 상품이 있었습니다.</dd></div><div><dt>PM이 확인할 것</dt><dd>보상 지역과 비슷한 미집행 지역을 비교합니다. 리워드 비용은 추가 구매 건수와 주문당 마진에 대조합니다.</dd></div></dl><div class="src mono">출처 · <a class="lnk" href="https://e-ruda.net/uploads/bbspr/1659680936_%28%ED%86%A0%EC%8A%A4%29_%EA%B4%91%EA%B3%A0%EC%83%81%ED%92%88%EC%86%8C%EA%B0%9C%EC%84%9C_2208.pdf#page=26" target="_blank" rel="noopener">광고 상품 소개서 · 만보기 제휴</a> · <a class="lnk" href="https://business.daangn.com/notice/detail/419" target="_blank" rel="noopener">당근 · 지역 검색광고와 쿠폰</a></div></div></section><section class="slide" hidden inert aria-label="쿠팡파트너스는 링크로 발생한 인정 구매에 수수료를 지급합니다"><div class="pv rv"><h1 class="ttl">쿠팡파트너스는 링크로 발생한 인정 구매에 수수료를 지급합니다</h1><div class="route" role="img" aria-label="쿠팡파트너스 링크와 구매 인정부터 제작자 정산까지"><span>영상·블로그의 제휴 링크</span><span class="ar" aria-hidden="true">→</span><span>쿠팡에서 주문</span><span class="ar" aria-hidden="true">→</span><span>인정 거래 확인</span><span class="ar" aria-hidden="true">→</span><span>제작자 정산</span></div><div class="market-equation" aria-label="제휴 수익 예시"><span>인정 구매 <b>40건</b></span><span>× 건당 <b>5만 원</b></span><span>× 예시 수수료율 <b>3%</b></span><strong>= 6만 원</strong></div><p class="s">2024년 공식 가이드의 3%를 적용한 가상 예입니다. 실적 확정 때 취소·반품을 빼고, 적용률은 상품과 프로그램 조건을 확인합니다.</p><div class="src mono">출처 · <a class="lnk" href="https://partners.coupangcdn.com/partners-guide/partners-guide-20241216163254.pdf#page=13" target="_blank" rel="noopener">쿠팡파트너스 · 공식 정산 가이드</a> · <a class="lnk" href="https://influencers.coupang.com/announcements/203" target="_blank" rel="noopener">쿠팡 · 2026년 약관·운영정책 개정</a></div></div></section><section class="slide" hidden inert aria-label="3만 원 가상 수업권 주문"><div class="pv rv"><h1 class="ttl">3만 원 가상 수업권 주문</h1><div class="lesson-ticket"><span>가상 주문 · CLASS-001</span><strong>온라인 수업권</strong><span class="ticket-price">30,000원</span></div><p class="sub">결제는 승인됐고 이용권 발급은 실패한 상황입니다.</p></div></section><section class="slide" hidden inert aria-label="Claude에 전달할 가상 주문 조건"><div class="pv rv"><h1 class="ttl">Claude에 전달할 가상 주문 조건</h1><pre class="codeblk mono course-code">3만 원 가상 온라인 수업권 미리보기를 만들어 줘.
 CLASS-001은 결제 승인 뒤 이용권 발급에 실패했어.
 구매 화면에 ‘이용권을 확인 중입니다’를 보여 줘.
 운영 화면에는 같은 주문번호, 승인 성공, 이용권 미발급을 표시해 줘.
@@ -1191,6 +1209,7 @@ CLASS-001은 결제 승인 뒤 이용권 발급에 실패했어.
   const panels = slides.map(slide => slide.querySelector('.pv'));
   const toc = document.querySelector('#toc');
   const tocSummary = toc.querySelector('summary');
+  const contentsList = toc.querySelector('nav');
   const chapterGroups = [...toc.querySelectorAll('.chapter')];
   const links = Array.from(slides, (_, i) => toc.querySelector(`a[href="#${i + 1}"]`));
   const currentTitle = document.querySelector('#current-title');
@@ -1281,7 +1300,7 @@ CLASS-001은 결제 승인 뒤 이용권 발급에 실패했어.
     links[page].setAttribute('aria-current', 'page');
     const chapter = links[page].closest('.chapter');
     if (revealChapter) chapter.open = true;
-    if (toc.open) currentContentsRow().scrollIntoView({ block: 'nearest' });
+    revealContentsRow();
 
     const note = active.dataset.note || '';
     notes.textContent = note;
@@ -1297,7 +1316,16 @@ CLASS-001은 결제 승인 뒤 이용권 발급에 실패했어.
     return chapter.open ? link : chapter.querySelector('summary');
   }
 
+  function revealContentsRow() {
+    if (!toc.open || page === undefined) return;
+    const row = currentContentsRow().getBoundingClientRect();
+    const list = contentsList.getBoundingClientRect();
+    if (row.top < list.top) contentsList.scrollTop += row.top - list.top;
+    else if (row.bottom > list.bottom) contentsList.scrollTop += row.bottom - list.bottom;
+  }
+
   function setContentsLayout() { toc.open = !narrow.matches; }
+  toc.addEventListener('toggle', revealContentsRow);
   narrow.addEventListener('change', setContentsLayout);
   setContentsLayout();
   toc.addEventListener('click', event => {
@@ -1525,7 +1553,13 @@ CLASS-001은 결제 승인 뒤 이용권 발급에 실패했어.
 
   const initialHash = hashIndex();
   const savedPage = read(':position');
-  show(Number.isFinite(initialHash) ? initialHash : Number.isInteger(savedPage) ? savedPage : 0);
+  const reloading = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  show(Number.isFinite(initialHash) ? initialHash : Number.isInteger(savedPage) ? savedPage : 0,
+    { revealChapter: !reloading });
+  // The browser can restore scroll positions after the script selects the initial slide.
+  addEventListener('pageshow', () => {
+    requestAnimationFrame(() => requestAnimationFrame(revealContentsRow));
+  });
 })();
 </script><!-- React and ReactDOM 18.3.1
 MIT License

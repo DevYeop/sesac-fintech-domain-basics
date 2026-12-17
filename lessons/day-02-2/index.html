@@ -205,7 +205,7 @@ body {
   border-right: 1px solid var(--line);
   background: var(--bg2);
   word-break: keep-all;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 
 #toc > summary { display: none; }
@@ -287,6 +287,7 @@ body {
 #deck { grid-area: deck; min-width: 0; height: 100%; overflow: hidden; scroll-snap-type: none; }
 .slide { height: 100%; overflow: auto; scrollbar-width: thin; }
 .pv {
+  container-type: inline-size;
   width: 100%;
   max-width: 1360px;
   min-height: 100%;
@@ -297,8 +298,9 @@ body {
   background: transparent;
   overflow: visible;
   word-break: keep-all;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
+.pv :where(div, section, article, aside):has(> .route > .cd) { container-type: inline-size; }
 .slide[data-cover] {
   color: var(--fg);
   background: var(--bg);
@@ -350,6 +352,16 @@ body {
   height: 1px;
   background: var(--wire);
   font-size: 0;
+}
+.route:has(> .cd) { gap: clamp(6px, 1.3cqi, 14px); }
+.route:has(> .cd) + .route { margin-top: 0; }
+.route .cd .nm { font-size: clamp(16px, 4.1cqi, 27px); line-height: 1.34; text-wrap: balance; }
+.route:has(> .cd) > .ar { flex: 0 0 clamp(12px, 3.8cqi, 32px); min-width: 0; }
+@container (max-width: 410px) {
+  .route:has(> .cd) { flex-direction: column; align-items: stretch; gap: 6px; padding-inline-start: 12px; }
+  .route:has(> .cd) > .ar { flex: 0 0 12px; width: 1px; margin-inline-start: .45em; }
+  .route:has(> .cd) > .ar::after { top: auto; right: -3px; bottom: 1px; transform: rotate(135deg); }
+  .slide.on .route:has(> .cd) > .ar::before { display: none; }
 }
 .route > .ar::after {
   content: '';

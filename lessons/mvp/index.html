@@ -205,7 +205,7 @@ body {
   border-right: 1px solid var(--line);
   background: var(--bg2);
   word-break: keep-all;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 
 #toc > summary { display: none; }
@@ -287,6 +287,7 @@ body {
 #deck { grid-area: deck; min-width: 0; height: 100%; overflow: hidden; scroll-snap-type: none; }
 .slide { height: 100%; overflow: auto; scrollbar-width: thin; }
 .pv {
+  container-type: inline-size;
   width: 100%;
   max-width: 1360px;
   min-height: 100%;
@@ -297,8 +298,9 @@ body {
   background: transparent;
   overflow: visible;
   word-break: keep-all;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
+.pv :where(div, section, article, aside):has(> .route > .cd) { container-type: inline-size; }
 .slide[data-cover] {
   color: var(--fg);
   background: var(--bg);
@@ -350,6 +352,16 @@ body {
   height: 1px;
   background: var(--wire);
   font-size: 0;
+}
+.route:has(> .cd) { gap: clamp(6px, 1.3cqi, 14px); }
+.route:has(> .cd) + .route { margin-top: 0; }
+.route .cd .nm { font-size: clamp(16px, 4.1cqi, 27px); line-height: 1.34; text-wrap: balance; }
+.route:has(> .cd) > .ar { flex: 0 0 clamp(12px, 3.8cqi, 32px); min-width: 0; }
+@container (max-width: 410px) {
+  .route:has(> .cd) { flex-direction: column; align-items: stretch; gap: 6px; padding-inline-start: 12px; }
+  .route:has(> .cd) > .ar { flex: 0 0 12px; width: 1px; margin-inline-start: .45em; }
+  .route:has(> .cd) > .ar::after { top: auto; right: -3px; bottom: 1px; transform: rotate(135deg); }
+  .slide.on .route:has(> .cd) > .ar::before { display: none; }
 }
 .route > .ar::after {
   content: '';
@@ -536,6 +548,7 @@ body.editing [contenteditable] { outline-color: #3587ed; }
   const panels = slides.map(slide => slide.querySelector('.pv'));
   const toc = document.querySelector('#toc');
   const tocSummary = toc.querySelector('summary');
+  const contentsList = toc.querySelector('nav');
   const chapterGroups = [...toc.querySelectorAll('.chapter')];
   const links = Array.from(slides, (_, i) => toc.querySelector(`a[href="#${i + 1}"]`));
   const currentTitle = document.querySelector('#current-title');
@@ -626,7 +639,7 @@ body.editing [contenteditable] { outline-color: #3587ed; }
     links[page].setAttribute('aria-current', 'page');
     const chapter = links[page].closest('.chapter');
     if (revealChapter) chapter.open = true;
-    if (toc.open) currentContentsRow().scrollIntoView({ block: 'nearest' });
+    revealContentsRow();
 
     const note = active.dataset.note || '';
     notes.textContent = note;
@@ -642,7 +655,16 @@ body.editing [contenteditable] { outline-color: #3587ed; }
     return chapter.open ? link : chapter.querySelector('summary');
   }
 
+  function revealContentsRow() {
+    if (!toc.open || page === undefined) return;
+    const row = currentContentsRow().getBoundingClientRect();
+    const list = contentsList.getBoundingClientRect();
+    if (row.top < list.top) contentsList.scrollTop += row.top - list.top;
+    else if (row.bottom > list.bottom) contentsList.scrollTop += row.bottom - list.bottom;
+  }
+
   function setContentsLayout() { toc.open = !narrow.matches; }
+  toc.addEventListener('toggle', revealContentsRow);
   narrow.addEventListener('change', setContentsLayout);
   setContentsLayout();
   toc.addEventListener('click', event => {
@@ -870,6 +892,12 @@ body.editing [contenteditable] { outline-color: #3587ed; }
 
   const initialHash = hashIndex();
   const savedPage = read(':position');
-  show(Number.isFinite(initialHash) ? initialHash : Number.isInteger(savedPage) ? savedPage : 0);
+  const reloading = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  show(Number.isFinite(initialHash) ? initialHash : Number.isInteger(savedPage) ? savedPage : 0,
+    { revealChapter: !reloading });
+  // The browser can restore scroll positions after the script selects the initial slide.
+  addEventListener('pageshow', () => {
+    requestAnimationFrame(() => requestAnimationFrame(revealContentsRow));
+  });
 })();
 </script></body></html>
