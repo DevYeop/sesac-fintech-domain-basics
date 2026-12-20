@@ -1,0 +1,962 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>비회원 주문 한 건의 결제와 정산</title><style>
+:root{--fm:'JetBrains Mono','IBM Plex Sans KR',monospace;--fb:'IBM Plex Sans KR',sans-serif;--bg:#0f1318;--bg2:#161b22;--fg:#d7dde6;--muted:#7d8896;--acc:#58a6ff;--grn:#7ee787;--red:#ff7b72;--line:#262d36;--c1:#4a90e2;--c2:#34b05a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:var(--fb);color:var(--fg)}
+#deck{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.slide{height:100vh;height:100dvh;overflow:hidden;scroll-snap-align:start;background:var(--bg)}
+.win{height:100%;display:grid;grid-template-columns:clamp(140px,15vw,230px) 1fr;grid-template-rows:1fr 26px}
+.side{background:var(--bg2);border-right:1px solid var(--line);padding:.8rem .6rem;font-family:var(--fm);font-size:clamp(.62rem,.95vw,.82rem);color:var(--muted);overflow:hidden}
+.sh{letter-spacing:.12em;font-size:.85em;margin-bottom:.6rem}.sh2{color:var(--fg);margin-bottom:.4rem}
+.grp{margin:.4rem 0 .15rem;color:var(--fg)}
+.f{padding:.18em .5em .18em 1.2em;border-radius:4px;white-space:nowrap}.f.cur{background:rgba(88,166,255,.18);color:var(--fg)}
+.main{display:flex;flex-direction:column;min-width:0}
+.tabs{background:var(--bg2);border-bottom:1px solid var(--line);height:36px;display:flex}
+.tab{font-family:var(--fm);font-size:.82rem;padding:.5rem 1rem;background:var(--bg);border-top:2px solid var(--acc);color:var(--fg)}
+.tab.t2{background:var(--bg);border-top:2px solid var(--acc);color:var(--fg)}
+.split{flex:1;display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
+.code{padding:clamp(.8rem,4vh,2.5rem) clamp(.6rem,1.6vw,1.8rem);display:flex;flex-direction:column;justify-content:center;gap:.1em;font-family:var(--fm);border-right:1px solid var(--line);overflow:hidden}
+.ln{display:flex;gap:.9em;font-size:clamp(.78rem,1.45vw,1.25rem);line-height:1.65}
+.no{color:#4b5563;width:1.6em;text-align:right;flex:none;font-size:.8em}
+.tx{min-width:0;overflow-wrap:anywhere}
+.h1{font-weight:700;color:var(--fg);font-size:1.25em}.cm{color:var(--muted)}.kw{color:var(--acc)}.st{color:var(--grn)}
+.pv{padding:clamp(1rem,5vh,3rem) clamp(1.2rem,5vw,6rem);display:flex;flex-direction:column;justify-content:center;gap:clamp(.8rem,3vh,1.8rem);background:var(--bg);overflow:hidden}
+.ttl{font-weight:700;font-size:clamp(1.8rem,4.6vw,4rem);line-height:1.15}
+.codeblk{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:.9em 1.1em;font-size:clamp(.8rem,1.7vw,1.4rem);line-height:1.6;overflow-wrap:anywhere}
+.big{font-weight:700;font-size:clamp(2.6rem,7.5vw,6.4rem);line-height:1.15}
+.big2{font-weight:700;font-size:clamp(2.2rem,6vw,5rem);line-height:1.2}
+.sub{font-size:clamp(1.2rem,2.6vw,2.2rem)}.sub2{font-size:clamp(1.2rem,2.8vw,2.4rem)}.s{font-size:clamp(.95rem,1.9vw,1.5rem)}.s2{font-size:clamp(.85rem,1.6vw,1.3rem)}
+.acc{color:var(--acc)}.mut{color:var(--muted)}.grn{color:var(--grn)}.mono{font-family:var(--fm)}
+.lg{display:inline-block;vertical-align:middle;filter:brightness(0) invert(1);opacity:.92}
+.nm{font-weight:700;font-size:clamp(1.4rem,3.2vw,2.8rem)}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}.cards2{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem}
+.cd{border:1px solid var(--line);border-radius:10px;padding:clamp(.7rem,2.2vh,1.4rem);text-align:center;display:flex;flex-direction:column;gap:.35em;align-items:center;justify-content:center;background:var(--bg2)}
+.cd.hl{border-color:var(--acc)}
+.chip2{font-family:var(--fm);font-size:.85rem;border:1px solid var(--grn);color:var(--grn);border-radius:99px;padding:.1em .7em}.chip2.red{border-color:var(--red);color:var(--red)}
+.rows2{display:flex;flex-direction:column;gap:.9rem}.rw{display:flex;align-items:center;gap:1.1rem;border:1px solid var(--line);border-radius:10px;padding:.8rem 1.1rem;background:var(--bg2)}
+.flow{display:flex;align-items:center;gap:clamp(.4rem,1.2vw,1rem);flex-wrap:wrap}.flow.sm .chip{font-size:clamp(.8rem,1.4vw,1.1rem)}
+.chip{font-family:var(--fm);font-size:clamp(1.1rem,2.4vw,2rem);border:1px solid var(--acc);color:var(--acc);border-radius:8px;padding:.25em .8em}.chip.dash{border-style:dashed}
+.ar{font-family:var(--fm);color:var(--muted);font-size:clamp(1.2rem,2.6vw,2.2rem)}
+.row2{display:flex;gap:.7rem;flex-wrap:wrap}
+.box{border:1.5px solid var(--line);border-radius:8px;padding:.5em .9em;font-size:clamp(1.1rem,2.6vw,2.2rem);display:inline-flex;align-items:center;gap:.4em}.box.me{border-color:var(--acc);color:var(--acc);font-weight:700}
+.gitrow{display:flex;gap:1.4rem;align-items:center}
+.gl{display:flex;justify-content:space-between;font-weight:700;font-size:clamp(1.8rem,4.4vw,3.6rem)}
+.track{height:clamp(30px,7vh,56px);border:2px solid var(--fg);border-radius:6px;overflow:hidden}.fill{height:100%;width:0;background:var(--acc);transition:width 1.2s cubic-bezier(.16,1,.3,1) .4s}
+.slide.on .fill{width:var(--fill-width,0%)}
+.btn{align-self:flex-start;font-weight:700;font-size:clamp(1.3rem,3vw,2.4rem);color:#08121f;background:var(--acc);padding:.5em 1.2em;border-radius:10px;text-decoration:none}
+.btn:hover{background:var(--grn)}
+svg.viz{width:100%;max-height:min(58vh,520px);height:auto}
+.status{grid-column:1/3;background:var(--acc);color:#08121f;display:flex;gap:1.4rem;padding:0 1rem;align-items:center;font-family:var(--fm);font-size:.75rem}
+.rv>*{opacity:0;transform:translateY(10px);transition:.45s ease}.slide.on .rv>*{opacity:1;transform:none}
+.slide.on .rv>*:nth-child(2){transition-delay:.12s}.slide.on .rv>*:nth-child(3){transition-delay:.24s}.slide.on .rv>*:nth-child(4){transition-delay:.36s}
+#count{position:fixed;right:1rem;bottom:.3rem;color:#08121f;font-family:var(--fm);font-size:.75rem;z-index:9;display:none}
+#notes{position:fixed;left:0;right:0;bottom:26px;z-index:60;display:none;background:rgba(15,19,24,.97);border-top:1px solid var(--grn);padding:.7rem 1.2rem;font-size:clamp(.85rem,1.5vw,1.1rem);color:var(--grn)}
+#notes.on{display:block}
+#toast{position:fixed;top:1rem;left:50%;transform:translateX(-50%);background:var(--grn);color:#000;font-family:var(--fm);padding:.3em 1em;border-radius:8px;z-index:70;display:none;font-size:.85rem}
+body.editing [contenteditable]{outline:1px dashed var(--grn);outline-offset:3px}
+
+.pv{background:radial-gradient(ellipse 60% 50% at 92% 0%,rgba(88,166,255,.11),transparent 70%),radial-gradient(ellipse 50% 40% at 0% 100%,rgba(126,231,135,.07),transparent 70%),var(--bg)}
+.kick{font-family:var(--fm);font-size:clamp(.75rem,1.2vw,.95rem);letter-spacing:.16em;color:var(--acc);text-transform:uppercase}
+.ttl{letter-spacing:-.02em}
+.cd{border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015));box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.cd.hl{box-shadow:0 0 0 1px var(--acc),0 12px 36px rgba(88,166,255,.18)}
+.rw{border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015));box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.rw .lg,.cd .lg{padding:.3em;background:rgba(255,255,255,.07);border-radius:14px;box-sizing:content-box}
+.chip{background:rgba(88,166,255,.08);box-shadow:0 0 18px rgba(88,166,255,.12)}
+.chip.big3{font-size:clamp(2rem,6vw,5rem);padding:.1em .6em}
+.box{background:rgba(255,255,255,.03)}
+.btn{box-shadow:0 0 36px rgba(88,166,255,.45)}
+.track{border-radius:99px;border-color:var(--line)}.fill{background:linear-gradient(90deg,var(--acc),var(--grn))}
+.f.cur{box-shadow:inset 2px 0 0 var(--acc)}
+.donutrow{display:flex;align-items:center;gap:clamp(1rem,4vw,3rem)}.donut{width:clamp(180px,32vh,300px);height:auto;flex:none}.donutside{display:flex;flex-direction:column;gap:.5rem}
+.donut .arc{transition:stroke-dasharray 1.4s cubic-bezier(.16,1,.3,1) .4s}
+.iconflow{display:flex;align-items:center;gap:clamp(.4rem,1.4vw,1.2rem);flex-wrap:wrap}
+.ic{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:clamp(.6rem,2vh,1.1rem) clamp(.8rem,1.6vw,1.4rem);border:1px solid var(--line);border-radius:16px;background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015))}
+.ico{width:clamp(44px,8vh,72px);height:auto}.icl{font-weight:600;font-size:clamp(.95rem,1.9vw,1.5rem)}
+.arw{display:flex;flex-direction:column;align-items:center}.arl{font-family:var(--fm);font-size:clamp(.7rem,1.2vw,.95rem);color:var(--muted)}
+
+.pk{opacity:0;stroke-linecap:round;stroke-dasharray:7 93;filter:drop-shadow(0 0 5px var(--c1))}
+.slide.on .pk{opacity:1;animation:pkmove 1.9s linear infinite}
+@keyframes pkmove{from{stroke-dashoffset:7}to{stroke-dashoffset:-93}}
+.draw{stroke-dasharray:100;stroke-dashoffset:100}
+.slide.on .draw{animation:drawon 1.3s ease .3s forwards}
+@keyframes drawon{to{stroke-dashoffset:0}}
+.slide.on .zp{animation:zpulse 1.9s ease-in-out infinite}
+@keyframes zpulse{0%,100%{filter:none}50%{filter:drop-shadow(0 0 10px rgba(74,144,226,.7))}}
+.badge{transform-box:fill-box;transform-origin:center;transform:scale(0)}
+.slide.on .badge{animation:pop .6s cubic-bezier(.2,1.4,.4,1) .7s forwards}
+@keyframes pop{to{transform:scale(1)}}
+.grw{transform-box:fill-box;transform-origin:bottom;transform:scaleY(0);transition:transform 1s cubic-bezier(.16,1,.3,1) .4s}
+.slide.on .grw{transform:scaleY(1)}
+.ar{display:inline-block}
+.slide.on .ar{animation:nudge 1.5s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.pk{opacity:0!important;animation:none!important}.draw{stroke-dashoffset:0;animation:none!important}.zp,.ar{animation:none!important}.badge{transform:none;animation:none!important}.grw{transform:none}}
+.lnk{color:var(--acc);text-decoration:underline;text-underline-offset:4px}.lnk:hover{color:var(--grn)}
+.logos{display:flex;gap:clamp(1rem,3vw,2.5rem);align-items:center;flex-wrap:wrap}.lgi{display:flex;align-items:center;gap:.5em;font-weight:700;font-size:clamp(1.1rem,2.4vw,2rem)}
+.lg.col{filter:none;opacity:1}
+.f[data-i]{cursor:pointer}.f[data-i]:hover{background:rgba(255,255,255,.07);color:var(--fg)}
+.win.fin-f{animation:finf .45s cubic-bezier(.16,1,.3,1)}.win.fin-b{animation:finb .45s cubic-bezier(.16,1,.3,1)}@keyframes finf{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}@keyframes finb{from{opacity:0;transform:translateY(-32px)}to{opacity:1;transform:none}}
+
+/* hover: 마우스로 짚으며 설명할 때 반응 */
+.cd,.rw,.ic,.box,.chip,.lgi,.donut,.btn{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,opacity .18s ease,background .18s ease}
+.cd:hover,.rw:hover,.ic:hover{transform:translateY(-5px) scale(1.03);border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 16px 40px rgba(74,144,226,.28)}
+.box:hover,.chip:hover{transform:translateY(-3px) scale(1.06);border-color:var(--grn);color:var(--grn);box-shadow:0 0 22px rgba(52,176,90,.35)}
+.lgi:hover{transform:scale(1.08)}
+.lg{transition:transform .18s ease}.lg:hover{transform:scale(1.15)}
+.cards3:hover .cd:not(:hover),.cards2:hover .cd:not(:hover),.rows2:hover .rw:not(:hover),.iconflow:hover .ic:not(:hover){opacity:.4}
+.flow:hover .chip:not(:hover),.flow:hover .box:not(:hover),.row2:hover .chip:not(:hover){opacity:.5}
+svg.viz rect,svg.viz circle{transition:filter .18s ease,stroke-width .18s ease}
+svg.viz rect:hover,svg.viz circle:hover{filter:drop-shadow(0 0 10px var(--c1));stroke-width:3.5}
+svg.viz text{transition:fill .18s ease}svg.viz text:hover{fill:var(--acc)}
+.grw:hover{filter:brightness(1.3)}
+.donut:hover{transform:scale(1.04)}
+.codeblk{transition:box-shadow .18s ease,border-color .18s ease}.codeblk:hover{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.ttl,.big,.big2{transition:color .18s ease}
+#laser{position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;z-index:80;display:none;background:radial-gradient(circle,rgba(255,80,80,.9) 0 18%,rgba(255,80,80,.35) 19% 45%,transparent 70%);box-shadow:0 0 24px rgba(255,80,80,.6)}
+body.laser #laser,body.lasertmp #laser{display:block}body.laser,body.laser *,body.lasertmp,body.lasertmp *{cursor:none!important}body.lasertmp,body.lasertmp *{user-select:none!important}
+
+.route{display:flex;align-items:stretch;gap:clamp(.4rem,1.2vw,1rem);flex-wrap:wrap}.route .cd{flex:1 1 0;min-width:0}.route{flex-wrap:nowrap}
+.ico2{font-family:var(--fm);font-weight:700;font-size:clamp(1.1rem,2.6vw,2.2rem);color:var(--acc);letter-spacing:.04em}
+.stepn{font-family:var(--fm);font-weight:700;font-size:clamp(1.2rem,2.8vw,2.4rem);color:var(--acc)}
+.cd .mono.s2{margin-top:.2em}
+.mock{border:1px solid var(--line);border-radius:14px;background:var(--bg2);overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.4);max-width:880px}
+.mbar{display:flex;align-items:center;gap:7px;padding:.55rem .9rem;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+.mbar i{width:11px;height:11px;border-radius:50%;background:#3a4048;display:inline-block}.murl{margin-left:.8rem;flex:1;background:rgba(0,0,0,.3);border-radius:8px;padding:.25em .8em;color:var(--muted);font-size:clamp(.75rem,1.3vw,1rem)}
+.mbody{padding:clamp(.9rem,3vh,1.8rem) clamp(1rem,3vw,2.2rem);display:flex;flex-direction:column;gap:clamp(.6rem,2vh,1.1rem)}
+.flab{color:var(--muted);font-size:clamp(.85rem,1.6vw,1.2rem)}
+.fld{border:1px solid var(--line);border-radius:8px;padding:.5em .9em;font-size:clamp(1rem,2.2vw,1.7rem);background:rgba(0,0,0,.25)}
+.gbtn{align-self:flex-start;background:var(--c2);color:#fff;font-weight:700;border-radius:8px;padding:.5em 1.2em;font-size:clamp(1rem,2.2vw,1.7rem)}
+.gbtn.sm{font-size:clamp(.85rem,1.6vw,1.2rem);padding:.3em .9em}.gbtn.off{background:#3a4048;color:var(--muted)}.gbtn.big{font-size:clamp(1.4rem,3.2vw,2.6rem);padding:.5em 1.6em;background:var(--c1)}
+.rrow{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:10px;padding:.6em .9em;font-size:clamp(.95rem,2vw,1.5rem)}.rrow.dim{opacity:.5}
+.prog{height:clamp(14px,3vh,24px);border:1px solid var(--line);border-radius:99px;overflow:hidden}.prog100{height:100%;width:0;background:linear-gradient(90deg,var(--c1),var(--c2));transition:width 2.4s ease .5s}.slide.on .prog100{width:100%}
+.chklist{display:flex;flex-direction:column;gap:clamp(.6rem,2vh,1.1rem)}
+.chkrow{display:flex;align-items:center;gap:.9em;font-size:clamp(1.1rem,2.6vw,2.1rem);cursor:pointer;padding:.25em .4em;border-radius:10px;transition:background .15s}.chkrow:hover{background:rgba(255,255,255,.05)}
+.cb{width:1.05em;height:1.05em;border:2px solid var(--muted);border-radius:6px;flex:none;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
+.chkrow.done .cb{background:var(--c2);border-color:var(--c2)}.chkrow.done .cb::after{content:"✓";color:#fff;font-size:.8em;font-weight:700}.chkrow.done span:last-child{color:var(--muted);text-decoration:line-through}
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.tile{border:1px solid var(--line);border-radius:12px;background:var(--bg2);overflow:hidden;transition:transform .18s ease,border-color .18s ease}.tile:hover{transform:translateY(-4px);border-color:var(--acc)}
+.tbar{height:clamp(46px,11vh,100px);background:linear-gradient(135deg,rgba(74,144,226,.25),rgba(52,176,90,.2))}.tile .mono{padding:.5em .7em}
+.side{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3a4048 transparent}
+.grid{display:grid;gap:clamp(.6rem,1.6vw,1rem);width:100%}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+
+.shot{max-width:100%;max-height:min(56vh,500px);width:auto;height:auto;object-fit:contain;align-self:flex-start;border-radius:12px;border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.grp{cursor:pointer;user-select:none;transition:color .15s}.grp:hover{color:var(--acc)}.grp.closed{color:var(--muted)}
+
+.src{font-size:clamp(.7rem,1.15vw,.9rem);color:var(--muted);margin-top:.2rem;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(.6rem,1.6vw,1rem);width:100%}
+.stat{border:1px solid var(--line);border-radius:16px;padding:clamp(.8rem,2.6vh,1.6rem) clamp(.8rem,1.4vw,1.4rem);background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.015));text-align:left;box-shadow:0 12px 32px rgba(0,0,0,.35);transition:transform .18s ease,border-color .18s ease}
+.stat:hover{transform:translateY(-5px);border-color:var(--acc)}
+.sbig{font-weight:700;font-size:clamp(1.8rem,4.6vw,3.8rem);color:var(--acc);line-height:1.1}.slab{font-size:clamp(.9rem,1.7vw,1.4rem);margin-top:.3em}
+.grw2{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);transition:transform 1s cubic-bezier(.16,1,.3,1) .3s}.slide.on .grw2{transform:scaleX(1)}
+.drop{border:2px dashed var(--muted);border-radius:12px;padding:clamp(1rem,4vh,2.4rem);text-align:center;color:var(--muted);font-size:clamp(1rem,2.2vw,1.7rem)}
+@media(max-width:900px){.side{display:none}.win{grid-template-columns:1fr}}
+@media(max-height:560px){.side{display:none}.win{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.rv>*{opacity:1;transform:none}}
+#deck{overflow-x:hidden}
+.side{overflow-x:hidden}.side .grp{white-space:nowrap;letter-spacing:-.04em}
+.grp,.f,.chkrow{font:inherit;color:inherit;border:0;background:transparent;text-align:left}
+.side button{display:block;width:100%;color:inherit}
+.side .grp{color:var(--fg)}.side .grp.closed{color:var(--muted)}
+.side button:focus-visible,.chkrow:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.chkrow{font-size:clamp(1.1rem,2.6vw,2.1rem)}
+.grid{grid-template-columns:minmax(0,1fr)}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cd .s,.sub2{word-break:keep-all}
+.course-code{white-space:pre-wrap;overflow-wrap:anywhere;font-variant-ligatures:none}
+.course-code>code{font:inherit}.course-code .fn{color:#d2a8ff}
+.course-links a{font-size:clamp(.9rem,1.5vw,1.15rem)}
+@media(prefers-reduced-motion:reduce){#deck{scroll-behavior:auto}*,*::before,*::after{animation:none!important}}
+:root {
+  color-scheme: light;
+  --fb: 'Pretendard', 'IBM Plex Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  --fm: 'JetBrains Mono', Consolas, monospace;
+  --bg: #fff;
+  --bg2: #f5f6f8;
+  --fg: #17243d;
+  --mut: #4a5870;
+  --acc: #1749ce;
+  --line: #d9e0eb;
+  --grn: #11654a;
+  --red: #ab2940;
+  --c1: #1749ce;
+  --c2: #147356;
+  --wire: #647693;
+}
+
+body {
+  --contents-size: var(--contents-width, clamp(192px, 18.125vw, 258px));
+  display: grid;
+  grid-template-columns: var(--contents-size) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'contents deck';
+  height: 100dvh;
+}
+
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+
+.contents {
+  grid-area: contents;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: var(--bg2);
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+#toc > summary { display: none; }
+.contents #toc, .contents nav { height: 100%; }
+.contents nav {
+  max-height: 100dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+  scroll-padding-block: 42px 8px;
+  padding-bottom: 12px;
+}
+.contents-label {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 14px;
+  margin-bottom: 5px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 700;
+}
+.chapter + .chapter { margin-top: 8px; }
+.chapter summary { padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.chapter ol { margin-left: 14px; border-left: 1px solid var(--line); list-style: none; }
+.chapter-supplement { margin: 4px 0 0 14px; border-left: 1px solid var(--line); }
+.chapter-supplement > summary { color: var(--mut); }
+.contents .f {
+  display: grid;
+  grid-template-columns: 2ch minmax(0, 1fr);
+  gap: 8px;
+  align-items: baseline;
+  min-height: 32px;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  padding: 6px 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: normal;
+  text-decoration: none;
+  color: var(--mut);
+}
+.contents .f > span.lesson-name { white-space: normal; }
+.lesson-number { font-family: var(--fm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lesson-number { font-size: 12px; }
+.contents :is(.f, summary):hover { background: #edf0f5; }
+.contents :is(.f, summary):focus-visible { outline-offset: -3px; }
+.contents .f[aria-current="page"] { border-left-color: var(--acc); color: #173d9e; background: #e7edfa; font-weight: 700; }
+.chapter:not([open]):has([aria-current="page"]) > summary { color: #173d9e; background: #e7edfa; }
+
+.deck-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.contents-boundary {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: var(--contents-size);
+  z-index: 10;
+}
+#contents-resize {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -4px;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+#contents-resize:is(:hover, :focus-visible, :active) { background: #1749ce32; }
+#contents-toggle {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 38px;
+  border: 1px solid #b8c8e0;
+  border-radius: 8px;
+  background: #fff;
+  color: #173d9e;
+  font: 700 23px/1 var(--fb);
+  cursor: pointer;
+}
+#contents-toggle:hover { background: #e7edfa; }
+@media (min-width: 861px) {
+  body.contents-collapsed { --contents-size: 20px; }
+  .contents-collapsed .contents { visibility: hidden; }
+  .contents-collapsed #contents-resize { display: none; }
+}
+
+#deck { grid-area: deck; min-width: 0; height: 100%; overflow: hidden; scroll-snap-type: none; }
+.slide { height: 100%; overflow: auto; scrollbar-width: thin; }
+.pv {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 1360px;
+  min-height: 100%;
+  margin-inline: auto;
+  padding: clamp(28px, 7.5vh, 88px) clamp(28px, 5.2vw, 88px) clamp(24px, 4.5vh, 56px);
+  justify-content: flex-start;
+  gap: clamp(16px, 3vh, 30px);
+  background: transparent;
+  overflow: visible;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+.pv :where(div, section, article, aside):has(> .route > .cd) { container-type: inline-size; }
+.slide[data-cover] {
+  color: var(--fg);
+  background: var(--bg);
+}
+.slide[data-cover] .pv { justify-content: center; padding-bottom: clamp(35px, 12vh, 105px); }
+.slide[data-cover] .pv::before {
+  content: '';
+  width: 58px;
+  height: 4px;
+  flex: none;
+  background: var(--acc);
+}
+.ttl, .big, .big2 { letter-spacing: -.04em; text-wrap: pretty; }
+.ttl { max-width: 1040px; font-size: clamp(1.85rem, 3.55vw, 3.35rem); line-height: 1.23; }
+.big { max-width: min(980px, 16ch); font-size: clamp(2.5rem, 6.25vw, 5.6rem); line-height: 1.14; }
+.sub, .sub2 { max-width: 860px; color: var(--mut); font-size: clamp(1.125rem, 1.9vw, 1.65rem); }
+.nm { font-size: clamp(1.125rem, 2.2vw, 1.8rem); line-height: 1.25; letter-spacing: -.035em; }
+.cd .nm { text-wrap: balance; }
+.sub, .sub2, .tx, .s, .chkrow, .pv blockquote { line-height: 1.6; }
+.s { font-size: clamp(1rem, 1.5vw, 1.2rem); }
+.pv .src { color: var(--mut); line-height: 1.55; margin-block-start: .35rem; }
+
+.cd, .rw, .ic, .stat, .shot, .mock, .btn { box-shadow: none; border-radius: 8px; }
+.cd, .rw, .ic, .stat { background: var(--bg); }
+.cd.hl { box-shadow: none; color: var(--acc); }
+.cd:hover, .rw:hover, .ic:hover, .box:hover, .chip:hover { transform: none; box-shadow: none; }
+.lg { filter: none; }
+.course-code .fn { color: #6535a0; }
+.chkrow:hover { background: var(--bg2); }
+
+.route {
+  align-items: center;
+  width: 100%;
+  max-width: 850px;
+  min-height: 76px;
+  border-block: 1px solid var(--line);
+  padding: 12px 0;
+  gap: clamp(10px, 1.5vw, 22px);
+}
+.route + .route { margin-top: calc(-1 * clamp(.85rem, 3.1vh, 1.65rem)); border-top: 0; }
+.route > :not(.ar) { flex: 1; min-width: 0; }
+.route .cd { padding: 5px 0; border: 0; align-items: start; background: transparent; text-align: left; }
+.route .cd .s { line-height: 1.5; }
+.route .cd:last-child .nm { color: var(--acc); }
+.route > .ar {
+  position: relative;
+  flex: 0 1 clamp(28px, 6vw, 86px);
+  min-width: 16px;
+  height: 1px;
+  background: var(--wire);
+  font-size: 0;
+}
+.route:has(> .cd) { gap: clamp(6px, 1.3cqi, 14px); }
+.route:has(> .cd) + .route { margin-top: 0; }
+.route .cd .nm { font-size: clamp(16px, 4.1cqi, 27px); line-height: 1.34; text-wrap: balance; }
+.route:has(> .cd) > .ar { flex: 0 0 clamp(12px, 3.8cqi, 32px); min-width: 0; }
+@container (max-width: 410px) {
+  .route:has(> .cd) { flex-direction: column; align-items: stretch; gap: 6px; padding-inline-start: 12px; }
+  .route:has(> .cd) > .ar { flex: 0 0 12px; width: 1px; margin-inline-start: .45em; }
+  .route:has(> .cd) > .ar::after { top: auto; right: -3px; bottom: 1px; transform: rotate(135deg); }
+  .slide.on .route:has(> .cd) > .ar::before { display: none; }
+}
+.route > .ar::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid var(--wire);
+  border-right: 1px solid var(--wire);
+  transform: rotate(45deg);
+}
+.slide.on .route > .ar { animation: none; }
+.slide.on .route > .ar::before {
+  content: '';
+  position: absolute;
+  top: .5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--acc);
+  transform: translate(-50%, -50%);
+  animation: flow-dot 1.8s linear infinite;
+}
+@keyframes flow-dot { from { left: 0; } to { left: 100%; } }
+
+.slide .donut .arc[data-dash] { stroke-dasharray: 0 600; }
+.slide.on .donut .arc[data-dash] { stroke-dasharray: var(--arc-dash); }
+.slide.fin-f .pv { animation: finf .45s cubic-bezier(.16, 1, .3, 1); }
+.slide.fin-b .pv { animation: finb .45s cubic-bezier(.16, 1, .3, 1); }
+
+#notes { bottom: 0; padding: .85rem 1.25rem; background: #17243d; border-color: #96b3ff; color: #fff; white-space: pre-wrap; }
+#toast { background: #17243d; color: #fff; font-family: var(--fb); }
+body.editing [contenteditable] { outline-color: #3587ed; }
+#laser {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: radial-gradient(circle, #fff5ea 0 1.2px, #ffb2a8 1.7px, #ff334f 2.4px,
+    rgb(255 47 74 / .55) 3.2px, transparent 6px);
+  box-shadow: none;
+}
+.laser-mode #deck .slide, .laser-mode #deck .slide * { cursor: none; }
+.laser-mode #deck .slide { touch-action: none; }
+#ink { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 79; }
+
+@media (max-width: 860px) {
+  body {
+    --contents-toggle: 92px;
+    --mobile-bar: 44px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: 'contents' 'deck';
+  }
+  .contents { border-right: 0; }
+  .contents-boundary { display: none; }
+  .contents #toc, .contents nav { height: auto; }
+  #toc > summary {
+    display: list-item;
+    width: var(--contents-toggle);
+    height: var(--mobile-bar);
+    padding: 0 9px;
+    border-bottom: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    line-height: calc(var(--mobile-bar) - 1px);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .contents nav { max-height: 37dvh; border-bottom: 1px solid var(--line); }
+  .chapter summary, .contents .f { min-height: 44px; padding-block: 12px; }
+  .pv { padding-inline: clamp(20px, 6vw, 52px); }
+}
+
+@media (max-width: 540px) {
+  .ttl { text-wrap: wrap; text-wrap: pretty; }
+  .pv :is(.cards2, .cards3, .g2:has(> .cd), .g3:has(> .cd)) { grid-template-columns: minmax(0, 1fr); }
+  .pv .g4:has(> .cd) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pv :is(.grid, .cards2, .cards3) > .cd { align-items: start; justify-content: start; text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide.on .route > .ar::before { display: none; }
+  .slide.on .grw, .grw2, .slide.on .grw2 { transform: none; }
+}
+
+    .lead,.quote{margin:0;font-size:clamp(17px,1.8vw,25px);line-height:1.5;color:#344963}
+    .terms{display:grid;grid-template-columns:minmax(7em, .85fr) minmax(0,2.3fr);margin:0;font-size:clamp(16px,1.75vw,26px);line-height:1.5}
+    .terms dt,.terms dd{margin:0;padding:.55em .65em;border-bottom:1px solid #d8e2ef}
+    .terms dt{font-weight:750;color:#183972;background:#edf3fc}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:clamp(12px,1.4vw,23px)}
+    .cards section,.receipt{background:#f3f7fe;border:1px solid #cfdbef;border-radius:14px;padding:clamp(12px,2vw,24px)}
+    .cards h2,.receipt h2{margin:0 0 .42em;color:#183972;font-size:clamp(19px,2.05vw,29px)}
+    .cards p{margin:0;font-size:clamp(16px,1.65vw,24px);line-height:1.5}
+    .receipt{width:min(100%,650px)}
+    .receipt .action{background:#1749ce;color:white;border-radius:9px;text-align:center;padding:.55em;margin:.6em 0 .35em;font-weight:750}
+    .receipt .minor{text-align:center;margin:0;font-size:.77em}
+    .quote{border-inline-start:4px solid #3763d4;padding:.6em .9em;background:#f3f7fe}
+    .result{margin:0;color:#1749ce;font-weight:800;font-size:clamp(25px,4vw,57px);line-height:1.25}
+    .bars{display:grid;gap:12px;font-size:clamp(15px,1.7vw,24px)}
+    .bars > div{display:grid;grid-template-columns:7em minmax(0,1fr) 4.8em;gap:.5em;align-items:center}
+    .track{display:flex;min-width:0;height:1em;background:#edf3fc;border-radius:5px;overflow:hidden}
+    .base{width:85%;background:#255bd4}.extra{width:12.5%;background:#bb4d15}
+    .slide-sources{margin-top:auto;padding-top:.45em;border-top:1px solid #d8e2ef;text-align:right;font-size:clamp(12px,1vw,15px)}
+    .slide-sources a{color:#204b9d}
+    .flow-wrap{container-type:inline-size}
+    .flow-wrap .route>.ar{height:3px;background:#255bd4}
+    .flow-wrap .route>.ar::after{top:50%;right:0;transform:translateY(-50%) rotate(45deg);border-width:2px;border-color:#255bd4}
+    .flow-wrap .route>.ar:nth-of-type(2){--lag:.45s}
+    .flow-wrap .route>.ar:nth-of-type(3){--lag:.9s}
+    @media(prefers-reduced-motion:no-preference){
+      .slide.on .flow-wrap .route>.ar::before{left:0;top:50%;width:6px;height:6px;background:#fff;box-shadow:0 0 5px 2px #3568df;transform:translateY(-50%);animation:trace 4s var(--lag,0s) linear infinite}
+      @keyframes trace{0%{left:0;opacity:0}3%,10%{opacity:1}14%,100%{left:calc(100% - 6px);opacity:0}}
+      @container(max-width:410px){
+        .slide.on .flow-wrap .route:has(>.cd)>.ar::before{display:block;left:50%;transform:translateX(-50%);animation-name:trace-down}
+        @keyframes trace-down{0%{top:0;opacity:0}3%,10%{opacity:1}14%,100%{top:calc(100% - 6px);opacity:0}}
+      }
+    }
+    @container(max-width:410px){
+      .flow-wrap .route:has(>.cd)>.ar{width:3px;align-self:start}
+      .flow-wrap .route:has(>.cd)>.ar::after{top:auto;right:-2px;bottom:0;transform:rotate(135deg)}
+    }
+    @media(max-width:600px){
+      .terms{grid-template-columns:minmax(5.7em,.75fr) minmax(0,1.6fr)}
+      .terms dt,.terms dd{padding:.45em}
+      .bars > div{grid-template-columns:5.65em minmax(0,1fr) 4.55em;gap:.3em}
+    }
+    </style></head><body><aside class="contents"><details id="toc" open><summary>목차</summary><nav aria-label="교안 목차"><p class="contents-label">핀테크 기초·기본·심화</p><details class="chapter" data-group="guest" open><summary>01 기초 · 비회원 구매</summary><ol><li><a class="f" href="#1" aria-current="page"><span class="lesson-number" aria-hidden="true">01</span><span class="lesson-name">비회원 주문 한 건의 결제와 정산</span></a></li><li><a class="f" href="#2"><span class="lesson-number" aria-hidden="true">02</span><span class="lesson-name">승인 문자는 왔는데 리포트가 안 열려요</span></a></li><li><a class="f" href="#3"><span class="lesson-number" aria-hidden="true">03</span><span class="lesson-name">로그인·주문 접근 확인·결제 인증</span></a></li><li><a class="f" href="#4"><span class="lesson-number" aria-hidden="true">04</span><span class="lesson-name">비회원 주문서의 정보 수집</span></a></li><li><a class="f" href="#5"><span class="lesson-number" aria-hidden="true">05</span><span class="lesson-name">결제 직전 화면</span></a></li><li><a class="f" href="#6"><span class="lesson-number" aria-hidden="true">06</span><span class="lesson-name">비회원의 주문 재조회</span></a></li></ol></details><details class="chapter" data-group="money" open><summary>02 기본 · 결제·환불·정산</summary><ol><li><a class="f" href="#7"><span class="lesson-number" aria-hidden="true">07</span><span class="lesson-name">결제 요청부터 서버 승인까지</span></a></li><li><a class="f" href="#8"><span class="lesson-number" aria-hidden="true">08</span><span class="lesson-name">주문번호로 확인할 세 기록</span></a></li><li><a class="f" href="#9"><span class="lesson-number" aria-hidden="true">09</span><span class="lesson-name">결제 상태별 고객 안내</span></a></li><li><a class="f" href="#10"><span class="lesson-number" aria-hidden="true">10</span><span class="lesson-name">환불 요청과 취소 결과</span></a></li><li><a class="f" href="#11"><span class="lesson-number" aria-hidden="true">11</span><span class="lesson-name">승인·PG 입금·판매자 지급</span></a></li><li><a class="f" href="#12"><span class="lesson-number" aria-hidden="true">12</span><span class="lesson-name">주문 합계와 실입금 대조</span></a></li><li><a class="f" href="#13"><span class="lesson-number" aria-hidden="true">13</span><span class="lesson-name">19,000원 결제의 정산 예정액</span></a></li></ol></details><details class="chapter" data-group="law" open><summary>03 기본 · 법규와 제재</summary><ol><li><a class="f" href="#14"><span class="lesson-number" aria-hidden="true">14</span><span class="lesson-name">결제 전에 보여 줄 거래조건</span></a></li><li><a class="f" href="#15"><span class="lesson-number" aria-hidden="true">15</span><span class="lesson-name">거래조건 위반의 법정 상한</span></a></li><li><a class="f" href="#16"><span class="lesson-number" aria-hidden="true">16</span><span class="lesson-name">개인정보와 거래기록의 보존</span></a></li><li><a class="f" href="#17"><span class="lesson-number" aria-hidden="true">17</span><span class="lesson-name">정보 처리와 카드 수수료의 제재</span></a></li></ol></details><details class="chapter" data-group="fees" open><summary>04 심화 · 간편결제 도입</summary><ol><li><a class="f" href="#18"><span class="lesson-number" aria-hidden="true">18</span><span class="lesson-name">간편결제의 두 가지 연결 방식</span></a></li><li><a class="f" href="#19"><span class="lesson-number" aria-hidden="true">19</span><span class="lesson-name">요율표에서 확인할 비용 세 가지</span></a></li><li><a class="f" href="#20"><span class="lesson-number" aria-hidden="true">20</span><span class="lesson-name">Pro 신청 화면의 요금 조건</span></a></li><li><a class="f" href="#21"><span class="lesson-number" aria-hidden="true">21</span><span class="lesson-name">Pro 가산 0</span></a></li><li><a class="f" href="#22"><span class="lesson-number" aria-hidden="true">22</span><span class="lesson-name">간편결제 도입 판단</span></a></li></ol></details><details class="chapter" data-group="lab" open><summary>05 실습 · 주문 예외 처리</summary><ol><li><a class="f" href="#23"><span class="lesson-number" aria-hidden="true">23</span><span class="lesson-name">주문 예외 처리 실습</span></a></li><li><a class="f" href="#24"><span class="lesson-number" aria-hidden="true">24</span><span class="lesson-name">확인할 기록과 고객 안내</span></a></li></ol></details></nav></details></aside><div class="contents-boundary"><div id="contents-resize" role="separator" tabindex="0" aria-label="목차 너비" aria-controls="toc" aria-orientation="vertical" aria-valuemin="172" aria-valuemax="430" aria-valuenow="258"></div><button type="button" id="contents-toggle" aria-controls="toc" aria-expanded="true" aria-label="목차 접기" aria-keyshortcuts="Control+B" title="목차 접기 (Ctrl+B)"><span aria-hidden="true">‹</span></button></div><div class="deck-status" role="status" aria-atomic="true"><span id="current-title">비회원 주문 한 건의 결제와 정산</span> <span id="current-page">01</span> / 24</div><main id="deck" aria-label="교안 장표" data-key="fintech-lesson-deck:guest-checkout-fintech-v1"><section class="slide" data-note="90분 진행. 비회원 구매 20분, 결제·환불·정산 30분, 법규 15분, 간편결제 15분, 실습 10분." data-cover aria-label="비회원 주문 한 건의 결제와 정산"><div class="pv rv"><p class="sub">핀테크 기초·기본·심화 · 12월 21일</p><h1 class="big">비회원 주문 한 건의 결제와 정산</h1><p class="sub">주문서부터 환불과 입금 대조까지</p></div></section><section class="slide" data-note="결제가 됐다는 문자만 보고 고객에게 다시 결제하라고 해도 될까요? 고객 화면과 운영 화면을 같은 주문으로 따라갑니다." hidden inert aria-label="승인 문자는 왔는데 리포트가 안 열려요"><div class="pv rv"><h1 class="ttl">승인 문자는 왔는데 리포트가 안 열려요</h1><p class="lead">시나리오 · 비회원이 19,000원짜리 디지털 리포트 구매</p><div class="flow-wrap"><div class="route" role="img" aria-label="비회원 주문 → 카드 결제 → 상품 제공"><div class="cd "><div class="nm">비회원 주문</div><div class="mut s">연락처 한 번 입력</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">카드 결제</div><div class="mut s">승인 문자 수신</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">상품 제공</div><div class="mut s">리포트 열람 불가</div></div></div></div></div></section><section class="slide" data-note="연락처를 입력한 것과 문자인증으로 번호 소유를 확인한 것은 구분합니다. 재조회 권한도 결제 인증 결과와 별도로 설계합니다." hidden inert aria-label="로그인·주문 접근 확인·결제 인증"><div class="pv rv"><h1 class="ttl">로그인·주문 접근 확인·결제 인증</h1><div class="cards"><section><h2>서비스 로그인</h2><p>서비스 계정으로 접속</p></section><section><h2>주문 접근 확인</h2><p>해당 주문을 볼 권한 확인</p></section><section><h2>결제수단 인증</h2><p>카드사·간편결제사의 결제수단 확인</p></section></div><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://docs.tosspayments.com/sdk/v2/js/payment-widget" target="_blank" rel="noopener">토스페이먼츠 · 비회원 결제 SDK</a></footer></div></section><section class="slide" data-note="사례의 연락처는 주문 발급 단계에서 받습니다. 결제 페이지는 서버의 기존 주문 데이터를 읽어 금액을 확인합니다. 연락처가 안내용인지 주문 접근 확인용인지부터 정합니다. 마케팅 동의는 선택 항목으로 구분합니다." hidden inert aria-label="비회원 주문서의 정보 수집"><div class="pv rv"><h1 class="ttl">비회원 주문서의 정보 수집</h1><div class="flow-wrap"><div class="route" role="img" aria-label="상품 선택 → 주문 발급 → 결제 금액 확인"><div class="cd "><div class="nm">상품 선택</div><div class="mut s">회원 가입 없이 구매</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">주문 발급</div><div class="mut s">필요한 연락처만 한 번</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">결제 금액 확인</div><div class="mut s">상품·가격·제공·환불 조건</div></div></div></div><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1029334879" target="_blank" rel="noopener">개인정보 보호법 제15·16조</a></footer></div></section><section class="slide" data-note="가상 주문 화면입니다. 고객이 카드 결제 버튼을 눌렀을 때 결제창을 엽니다. 같은 연락처를 다시 묻지 않습니다. 서비스 배포 전에는 실제 위젯 설정과 계약에 맞게 수단이 표시되는지 확인합니다." hidden inert aria-label="결제 직전 화면"><div class="pv rv"><h1 class="ttl">결제 직전 화면</h1><section class="receipt"><h2>맞춤형 디지털 리포트</h2><dl class="terms"><dt>최종 결제금액</dt><dd>19,000원</dd><dt>제공</dt><dd>결제 승인 후 생성 결과 안내</dd><dt>취소·환불</dt><dd>제공 상태별 취소·환불 조건 확인</dd></dl><p class="action">19,000원 카드 결제</p><p class="minor">주문 내용 수정 · 구매 취소</p></section><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1031805837" target="_blank" rel="noopener">전자상거래법 제13·14조</a></footer></div></section><section class="slide" data-note="주문 접근 확인에는 주문자 연락처 인증이나 만료되는 주문 전용 링크 등을 검토합니다. 주문번호만 입력한 사람에게 연락처나 리포트를 공개하지 않습니다. 연락처를 쓸 수 없게 된 고객에게는 고객지원 경로를 둡니다." hidden inert aria-label="비회원의 주문 재조회"><div class="pv rv"><h1 class="ttl">비회원의 주문 재조회</h1><div class="flow-wrap"><div class="route" role="img" aria-label="완료 화면 → 주문 접근 확인 → 내 주문 보기"><div class="cd "><div class="nm">완료 화면</div><div class="mut s">주문번호와 상태</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">주문 접근 확인</div><div class="mut s">예시 · 주문자 연락처 인증</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">내 주문 보기</div><div class="mut s">리포트·영수증·취소 안내</div></div></div></div><p class="lead">주문번호는 조회의 시작점 · 공개 범위는 접근 확인 후 결정</p><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=00&amp;joNo=0006&amp;lsiSeq=288143&amp;urlMode=lsScJoRltInfoR" target="_blank" rel="noopener">거래기록 열람 · 전자상거래법 시행령 제6조</a></footer></div></section><section class="slide" data-note="카드 인증이 끝나면 돌아온 결제 식별자, 주문번호, 금액을 서버에서 저장한 주문과 맞춥니다. PG 승인 결과가 성공이어야 상품 제공 단계로 보냅니다. 브라우저가 돌아왔다는 사실만으로는 승인 상태를 확정할 수 없습니다." hidden inert aria-label="결제 요청부터 서버 승인까지"><div class="pv rv"><h1 class="ttl">결제 요청부터 서버 승인까지</h1><div class="flow-wrap"><div class="route" role="img" aria-label="주문 저장 → 결제수단 인증 → 서버 승인 → 상품 제공"><div class="cd "><div class="nm">주문 저장</div><div class="mut s">주문번호·최종 금액</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">결제수단 인증</div><div class="mut s">구매자와 결제사</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">서버 승인</div><div class="mut s">주문번호·금액 대조</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">상품 제공</div><div class="mut s">승인 성공 후 진행</div></div></div></div><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://docs.tosspayments.com/guides/v2/get-started/payment-flow" target="_blank" rel="noopener">토스페이먼츠 · 결제 흐름</a></footer></div></section><section class="slide" data-note="승인 완료와 이용 가능 상태를 따로 확인합니다. 승인 성공인데 생성 중이면 예상 시점 또는 다음 안내 시점을 제공합니다. 승인 결과를 못 받으면 기존 PG 거래부터 조회합니다." hidden inert aria-label="주문번호로 확인할 세 기록"><div class="pv rv"><h1 class="ttl">주문번호로 확인할 세 기록</h1><div class="cards"><section><h2>주문 기록</h2><p>상품·결제 예정액·주문번호</p></section><section><h2>PG 승인 기록</h2><p>결제 식별자·승인 상태·실제 금액</p></section><section><h2>제공 기록</h2><p>리포트 생성·열람 가능 시각</p></section></div><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://docs.tosspayments.com/guides/v2/get-started/payment-flow" target="_blank" rel="noopener">토스페이먼츠 · 결제 흐름</a></footer></div></section><section class="slide" data-note="새 결제 성공 여부는 기존 승인 상태와 별개로 추적합니다. 재시도 요청이 같은 주문으로 중복 승인되지 않도록 주문 식별자로 결과를 먼저 확인합니다." hidden inert aria-label="결제 상태별 고객 안내"><div class="pv rv"><h1 class="ttl">결제 상태별 고객 안내</h1><dl class="terms"><dt>확인 중</dt><dd>기존 거래 조회 · 결과 확인 전 재결제 안내 보류</dd><dt>승인 완료</dt><dd>리포트 생성 여부와 열람 가능 시점 안내</dd><dt>실패·취소 확정</dt><dd>상태와 사유를 안내하고 필요한 경우 재시도 경로 제공</dd></dl><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://docs.tosspayments.com/guides/v2/get-started/payment-flow" target="_blank" rel="noopener">토스페이먼츠 · 결제 흐름</a></footer></div></section><section class="slide" data-note="디지털 콘텐츠의 공급 개시 여부와 제한 표시 등 법정 요건을 확인합니다. 분리 제공 가능한 부분의 제공 여부도 봅니다. 취소 요청의 결과가 불명확하면 기존 취소 내역을 먼저 확인합니다. 적법한 청약철회에서 용역·디지털 콘텐츠는 법 제18조제2항에 따른 철회일을 기준으로 환급 시점을 추적합니다." hidden inert aria-label="환불 요청과 취소 결과"><div class="pv rv"><h1 class="ttl">환불 요청과 취소 결과</h1><div class="flow-wrap"><div class="route" role="img" aria-label="원결제 조회 → 환불 범위 판단 → PG 취소 → 완료 확인"><div class="cd "><div class="nm">원결제 조회</div><div class="mut s">승인 금액과 제공 기록</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">환불 범위 판단</div><div class="mut s">철회 요건·공급 상태</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">PG 취소</div><div class="mut s">취소 식별자·금액</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">완료 확인</div><div class="mut s">고객 안내·명세 반영</div></div></div></div><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://www.law.go.kr/법령/전자상거래등에서의소비자보호에관한법률/제17조" target="_blank" rel="noopener">전자상거래법 제17·18조</a> · <a class="lnk" href="https://docs.tosspayments.com/guides/v2/cancel-payment" target="_blank" rel="noopener">토스페이먼츠 · 결제 취소</a></footer></div></section><section class="slide" data-note="직접 판매하는 상점은 PG 입금과 은행 입금을 대조합니다. 중개형 서비스는 그다음 판매자 지급 명세와 이체 결과도 따로 맞춥니다. 판매자에게 먼저 보냈다면 고객 환불과 판매자 금액 조정을 별도로 처리합니다." hidden inert aria-label="승인·PG 입금·판매자 지급"><div class="pv rv"><h1 class="ttl">승인·PG 입금·판매자 지급</h1><div class="cards"><section><h2>결제 승인</h2><p>거래 성공 확인</p></section><section><h2>PG 입금</h2><p>약정 정산일에 상점 계좌로 입금</p></section><section><h2>판매자 지급</h2><p>중개형 서비스에서 판매자 몫 송금</p></section></div><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://docs.tosspayments.com/resources/glossary/settlement" target="_blank" rel="noopener">토스페이먼츠 · 정산</a></footer></div></section><section class="slide" data-note="가상 시나리오에서 주문 화면에 매출이 표시돼도 정산 조회가 실패할 수 있습니다. 이때 주문 금액을 임시 표시한다면 주문 합계라는 이름을 붙입니다. 입금 확정에는 PG 명세와 통장 기록이 필요합니다. 운영 사례의 조회 실패 원인은 확인되지 않았습니다." hidden inert aria-label="주문 합계와 실입금 대조"><div class="pv rv"><h1 class="ttl">주문 합계와 실입금 대조</h1><div class="flow-wrap"><div class="route" role="img" aria-label="주문 매출 → PG 정산 명세 → 은행 입금"><div class="cd "><div class="nm">주문 매출</div><div class="mut s">승인·취소 내역</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">PG 정산 명세</div><div class="mut s">공제·수수료·부가세</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">은행 입금</div><div class="mut s">실제 입금액과 입금일</div></div></div></div><p class="lead">대조 조건 · 같은 상점, 기간, 결제수단, 정산 기준일</p><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://docs.tosspayments.com/resources/glossary/settlement" target="_blank" rel="noopener">토스페이먼츠 · 정산</a></footer></div></section><section class="slide" data-note="이 주문에 적용할 요율을 3%로 두고 계산합니다. 상점의 상품 매출 부가세와 PG 청구 수수료의 부가세를 구분합니다. 입금 시점은 계약상 정산 주기를 확인합니다." hidden inert aria-label="19,000원 결제의 정산 예정액"><div class="pv rv"><h1 class="ttl">19,000원 결제의 정산 예정액</h1><p class="lead">시나리오 · PG 요율 3% · 수수료 부가세 10% · 취소와 기타 공제 없음</p><dl class="terms"><dt>승인액</dt><dd>19,000원</dd><dt>PG 수수료와 그 부가세</dt><dd>570원 + 57원</dd><dt>PG 정산 예정액</dt><dd>18,373원 · 실입금은 은행 내역에서 확인</dd></dl><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://www.tosspayments.com/about/fee" target="_blank" rel="noopener">토스페이먼츠 · PG 수수료</a> · <a class="lnk" href="https://docs.tosspayments.com/resources/glossary/settlement" target="_blank" rel="noopener">토스페이먼츠 · 정산</a></footer></div></section><section class="slide" data-note="전자상거래법 제13조와 제14조를 주문서, 완료 화면, 주문 재조회에 각각 연결합니다. 체크박스만 제시하기보다 어떤 조건을 어느 시점에 보여 줬는지 확인할 수 있어야 합니다." hidden inert aria-label="결제 전에 보여 줄 거래조건"><div class="pv rv"><h1 class="ttl">결제 전에 보여 줄 거래조건</h1><dl class="terms"><dt>화면 고지</dt><dd>가격·결제 방법·공급 시점·취소와 환불 조건</dd><dt>계약 체결 전</dt><dd>주문 내용 확인·정정·취소 경로</dd><dt>계약 체결 후</dt><dd>계약내용 서면 교부와 거래기록 확인 경로</dd></dl><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1031805837" target="_blank" rel="noopener">전자상거래법 제13·14조</a></footer></div></section><section class="slide" data-note="각 금액은 법정 상한입니다. 과태료는 행정상 제재이고 벌금은 형사처벌입니다. 제14조제2항의 청약 확인·정정·취소 절차 위반은 제32조에 따른 시정조치 대상입니다. 시정명령 불이행에는 제40조제2호가 적용됩니다." hidden inert aria-label="거래조건 위반의 법정 상한"><div class="pv rv"><h1 class="ttl">거래조건 위반의 법정 상한</h1><dl class="terms"><dt>고지·서면 교부 누락</dt><dd>과태료 1천만 원 이하 · 제45조제4항제4호</dd><dt>거래조건 거짓 제공</dt><dd>벌금 1천만 원 이하 · 제43조제2호</dd><dt>법정 환급 불이행</dt><dd>과태료 2천만 원 이하 · 제45조제3항제1호의2</dd></dl><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1027063611" target="_blank" rel="noopener">전자상거래법 제45조</a> · <a class="lnk" href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1022342195" target="_blank" rel="noopener">전자상거래법 제40·43조</a> · <a class="lnk" href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1031806095" target="_blank" rel="noopener">전자상거래법 제32조</a></footer></div></section><section class="slide" data-note="거래기록 보존이나 열람·보존 방법 제공 의무 위반은 전자상거래법 제45조제4항제1호에 따라 과태료 1천만 원 이하입니다. 불필요한 정보 수집에 동의하지 않았다는 이유로 서비스를 거부하면 개인정보 보호법 제75조제2항제1호에 따라 과태료 3천만 원 이하입니다. 기록별 보존 근거와 기간을 두고 그 외 개인정보는 보호법의 파기 기준을 따릅니다." hidden inert aria-label="개인정보와 거래기록의 보존"><div class="pv rv"><h1 class="ttl">개인정보와 거래기록의 보존</h1><dl class="terms"><dt>필요한 정보만</dt><dd>주문 안내·접근 확인 등 목적별 항목과 근거 확인</dd><dt>5년</dt><dd>계약·청약철회와 대금결제·공급 기록</dd><dt>3년</dt><dd>소비자 불만·분쟁 처리 기록</dd></dl><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1029334879" target="_blank" rel="noopener">개인정보 보호법 제15·16조</a> · <a class="lnk" href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1027063611" target="_blank" rel="noopener">전자상거래법 제45조</a> · <a class="lnk" href="https://www.law.go.kr/법령/개인정보보호법/제75조" target="_blank" rel="noopener">개인정보 보호법 제75조</a> · <a class="lnk" href="https://www.law.go.kr/LSW/lsSideInfoP.do?docCls=jo&amp;joBrNo=00&amp;joNo=0006&amp;lsiSeq=288143&amp;urlMode=lsScJoRltInfoR" target="_blank" rel="noopener">전자상거래법 시행령 제6조</a></footer></div></section><section class="slide" data-note="각 항목은 위반 요건에 해당할 때 적용할 법정 상한입니다. 수수료 계약을 검토할 때는 판매자가 부담할 비용과 고객 결제 금액을 따로 확인합니다." hidden inert aria-label="정보 처리와 카드 수수료의 제재"><div class="pv rv"><h1 class="ttl">정보 처리와 카드 수수료의 제재</h1><dl class="terms"><dt>거래기록 의무 위반</dt><dd>과태료 1천만 원 이하 · 전자상거래법 제45조제4항제1호</dd><dt>불필요한 정보 동의 거부를 이유로 서비스 거부</dt><dd>과태료 3천만 원 이하 · 개인정보 보호법 제75조제2항제1호</dd><dt>신용카드 회원에 가맹점 수수료 전가</dt><dd>1년 이하 징역 또는 1천만 원 이하 벌금 · 여신전문금융업법 제70조제4항제5호</dd></dl><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1027063611" target="_blank" rel="noopener">전자상거래법 제45조</a> · <a class="lnk" href="https://www.law.go.kr/법령/개인정보보호법/제75조" target="_blank" rel="noopener">개인정보 보호법 제75조</a> · <a class="lnk" href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1010161761" target="_blank" rel="noopener">여신전문금융업법 제70조</a></footer></div></section><section class="slide" data-note="위젯에 간편결제를 노출하는 경우와 직연동을 나눕니다. 토스 공식 기능 비교에는 직연동 사용이 Pro에 표시됩니다. 실제 수단 노출과 신청 권한은 상점 계약·설정에서 확인하는 검수 항목입니다." hidden inert aria-label="간편결제의 두 가지 연결 방식"><div class="pv rv"><h1 class="ttl">간편결제의 두 가지 연결 방식</h1><div class="cards"><section><h2>PG 위젯에 노출</h2><p>PG가 제공하는 간편결제 선택지를 상점 설정으로 표시</p></section><section><h2>간편결제 직연동</h2><p>상점이 선택 화면을 구성하고 해당 결제수단으로 연결</p></section></div><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://docs.tosspayments.com/guides/v2/payment-widget/pro" target="_blank" rel="noopener">토스페이먼츠 · 결제 Pro</a> · <a class="lnk" href="https://docs.tosspayments.com/resources/glossary/easypay" target="_blank" rel="noopener">토스페이먼츠 · 간편결제 연동 방식</a></footer></div></section><section class="slide" data-note="토스 공개 요금표의 일반 카드와 간편결제는 각 3.4%로 표시되고, 일부 간편결제는 추가 비용이 붙을 수 있습니다. 공개표는 부가세 별도입니다. 첨부 신청 화면의 0.5%p와 간편결제사 추가 비용을 각각 어느 거래에 적용하는지 확인합니다. 동일 비용을 두 번 합산하지 않습니다." hidden inert aria-label="요율표에서 확인할 비용 세 가지"><div class="pv rv"><h1 class="ttl">요율표에서 확인할 비용 세 가지</h1><dl class="terms"><dt>PG 기본 요율</dt><dd>결제수단·가맹점 계약별 요율과 부가세</dd><dt>Pro 플랜 가산</dt><dd>적용 대상 거래액·구간·가산율</dd><dt>간편결제사 비용</dt><dd>수단별 추가 요율·직연동 계약·취소 처리 비용</dd></dl><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://www.tosspayments.com/about/fee" target="_blank" rel="noopener">토스페이먼츠 · PG 수수료</a> · <a class="lnk" href="https://docs.tosspayments.com/guides/v2/payment-widget/pro" target="_blank" rel="noopener">토스페이먼츠 · 결제 Pro</a></footer></div></section><section class="slide" data-note="실제 신청 화면의 표시 내용을 개인정보 없이 재구성했습니다. 공식 문서는 상점별 수수료가 다를 수 있다고 안내합니다. 적용 대상 거래액, 계산 기준, 중복 청구 여부를 계약서와 청구 명세에서 확인합니다." hidden inert aria-label="Pro 신청 화면의 요금 조건"><div class="pv rv"><h1 class="ttl">Pro 신청 화면의 요금 조건</h1><p class="lead">신청 화면에 표시된 기준 · 실제 요율은 상점 계약 확인</p><dl class="terms"><dt>월 거래액 1억 원 미만</dt><dd>기본 결제 수수료 + 0.5%p</dd><dt>월 거래액 1억 원 이상</dt><dd>세일즈팀 문의</dd><dt>신청 권한</dt><dd>화면에 ‘권한 없는 계정’ 표시 · 신청 승인 여부 미확인</dd></dl><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://docs.tosspayments.com/guides/v2/payment-widget/pro" target="_blank" rel="noopener">토스페이먼츠 · 결제 Pro</a></footer></div></section><section class="slide" data-note="첨부 신청 화면에는 월 거래액 1억 원 미만 기본 수수료 +0.5%p, 1억 원 이상 세일즈팀 문의가 표시됐습니다. 권한 없는 계정 안내가 함께 보였으므로 해당 상점의 적용 확정으로 보지 않습니다. 공식 문서도 상점별 요율이 다를 수 있다고 안내합니다. 3.4%에서 0.5%p를 더하면 3.9%입니다." hidden inert aria-label="Pro 가산 0.5%p의 월 비용"><div class="pv rv"><h1 class="ttl">Pro 가산 0.5%p의 월 비용</h1><p class="lead">예시 · 월 거래액 5,000만 원 전체에 가산 · 부가세 전</p><div class="bars" role="img" aria-label="기본 170만 원, Pro 가산 후 195만 원, 차이는 월 25만 원"><div><span>기본 3.4%</span><span class="track"><i class="base"></i></span><b>170만 원</b></div><div><span>가산 후 3.9%</span><span class="track"><i class="base"></i><i class="extra"></i></span><b>195만 원</b></div></div><p class="result">월 25만 원 추가</p><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://www.tosspayments.com/about/fee" target="_blank" rel="noopener">토스페이먼츠 · PG 수수료</a> · <a class="lnk" href="https://docs.tosspayments.com/guides/v2/payment-widget/pro" target="_blank" rel="noopener">토스페이먼츠 · 결제 Pro</a></footer></div></section><section class="slide" data-note="공헌이익은 주문 매출에서 그 주문 때문에 늘어나는 비용을 뺀 금액입니다. 결제수단을 추가한 뒤 얼마만큼의 순증 주문이 생겼는지 봅니다. 카드 가맹점 수수료를 신용카드 회원에게 부담시키면 여신전문금융업법 제19조제4항·제70조제4항제5호에 따라 1년 이하 징역 또는 1천만 원 이하 벌금 규정이 적용됩니다." hidden inert aria-label="간편결제 도입 판단"><div class="pv rv"><h1 class="ttl">간편결제 도입 판단</h1><p class="result">25만 원 ÷ 1만 원 = 월 25건</p><div class="cards"><section><h2>비용을 메우는 주문</h2><p>추가 구매 1건당 공헌이익 1만 원 기준</p></section><section><h2>비교 지표</h2><p>결제 완료율·수단별 실패율·승인 주문당 순수익</p></section></div><footer class="slide-sources" aria-label="출처"><a class="lnk" href="https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1010161761" target="_blank" rel="noopener">여신전문금융업법 제70조</a></footer></div></section><section class="slide" data-note="10분 중 6분은 짝 토의, 4분은 발표와 답안 비교에 씁니다. 주문번호만으로 고객의 리포트를 열 수 있게 설계하거나 PG 응답 확인 전에 재결제를 안내하는 답도 짚습니다." hidden inert aria-label="주문 예외 처리 실습"><div class="pv rv"><h1 class="ttl">주문 예외 처리 실습</h1><p class="lead">시나리오 · 승인 문자 수신, 리포트 열람 불가, 정산 탭 조회 오류</p><dl class="terms"><dt>고객 안내</dt><dd>재결제 여부와 다음 안내 시점을 한 문장으로 작성</dd><dt>운영 확인</dt><dd>확인할 기록 세 가지와 확인 순서 작성</dd><dt>추가 질문</dt><dd>간편결제 도입 전 확인할 지표 한 가지 선택</dd></dl></div></section><section class="slide" data-note="고객 문의에서는 승인·제공 확인을 우선합니다. 운영팀은 정산 명세와 은행 입금을 별도로 대조합니다. 간편결제는 카드 전용 흐름의 이탈·실패율을 먼저 측정하고 계약 비용과 대조해 판단합니다." hidden inert aria-label="확인할 기록과 고객 안내"><div class="pv rv"><h1 class="ttl">확인할 기록과 고객 안내</h1><div class="flow-wrap"><div class="route" role="img" aria-label="PG 승인 기록 → 리포트 제공 기록 → 정산 명세·입금"><div class="cd "><div class="nm">PG 승인 기록</div><div class="mut s">이미 결제됐는지</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">리포트 제공 기록</div><div class="mut s">생성·열람 가능한지</div></div><span class="ar" aria-hidden="true">→</span><div class="cd "><div class="nm">정산 명세·입금</div><div class="mut s">운영 오류와 실제 입금 대조</div></div></div></div><p class="quote">“기존 결제와 리포트 상태를 확인해 안내드리겠습니다. 확인 중에는 다시 결제하지 않으셔도 됩니다.”</p></div></section></main><aside id="notes" aria-label="발표자 메모"></aside><div id="toast" role="status"></div><div id="laser" aria-hidden="true" hidden></div><canvas id="ink" aria-hidden="true"></canvas><script>(() => {
+  const deck = document.querySelector('#deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const panels = slides.map(slide => slide.querySelector('.pv'));
+  const toc = document.querySelector('#toc');
+  const contents = toc.closest('.contents');
+  const tocSummary = toc.querySelector('summary');
+  const contentsList = toc.querySelector('nav');
+  const chapterGroups = [...toc.querySelectorAll('.chapter')];
+  const links = Array.from(slides, (_, i) => toc.querySelector(`a[href="#${i + 1}"]`));
+  const currentTitle = document.querySelector('#current-title');
+  const currentPage = document.querySelector('#current-page');
+  const contentsToggle = document.querySelector('#contents-toggle');
+  const contentsResize = document.querySelector('#contents-resize');
+  const notes = document.querySelector('#notes');
+  const toast = document.querySelector('#toast');
+  const narrow = matchMedia('(max-width: 860px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const key = deck.dataset.key;
+  let page;
+  let editing = false;
+  let messageTimer;
+
+  function read(suffix) {
+    try { return JSON.parse(localStorage.getItem(key + suffix)); }
+    catch { return null; }
+  }
+
+  function store(suffix, value) {
+    try {
+      localStorage.setItem(key + suffix, JSON.stringify(value));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // A CSS transition grows the arc on entry and finishes immediately in reduced motion.
+  deck.querySelectorAll('.donut .arc[data-dash]').forEach(arc => {
+    arc.style.setProperty('--arc-dash', `${arc.dataset.dash} 600`);
+  });
+
+  const original = panels.map(panel => panel.innerHTML);
+  const savedEdits = read(':edits');
+  const edits = Array.isArray(savedEdits) ? savedEdits : [];
+  panels.forEach((panel, i) => {
+    const edit = edits[i]?.original === original[i]
+      ? edits[i]
+      : original.indexOf(original[i]) === original.lastIndexOf(original[i])
+        && edits.find(item => item?.original === original[i]);
+    if (edit) panel.innerHTML = edit.html;
+  });
+
+  function restoreChapterGroups(groups, key, savedOpen) {
+    const saved = read(key);
+    groups.forEach(chapter => {
+      const listed = Array.isArray(saved) && saved.includes(chapter.dataset.group);
+      chapter.open = listed === savedOpen;
+      chapter.addEventListener('toggle', () => {
+        store(key, groups.filter(item => item.open === savedOpen).map(item => item.dataset.group));
+      });
+    });
+  }
+  restoreChapterGroups(chapterGroups.filter(chapter => !chapter.hasAttribute('data-default-collapsed')), ':chapters', false);
+  restoreChapterGroups(chapterGroups.filter(chapter => chapter.hasAttribute('data-default-collapsed')), ':expanded-supplements', true);
+
+  function announce(message) {
+    clearTimeout(messageTimer);
+    toast.textContent = message;
+    toast.style.display = 'block';
+    messageTimer = setTimeout(() => { toast.style.display = 'none'; }, 1600);
+  }
+
+  function hashIndex() {
+    return /^#\d+$/.test(location.hash) ? Number(location.hash.slice(1)) - 1 : NaN;
+  }
+
+  function show(index, { revealChapter = true } = {}) {
+    const next = Math.max(0, Math.min(index, slides.length - 1));
+    if (next === page) return;
+    const previous = page;
+    page = next;
+    clearInk();
+    laser.hidden = true;
+    slides.forEach((slide, i) => {
+      if (i !== page) {
+        slide.classList.remove('on', 'fin-f', 'fin-b');
+        slide.hidden = slide.inert = true;
+        links[i].removeAttribute('aria-current');
+      }
+    });
+    const active = slides[page];
+    active.hidden = active.inert = false;
+    active.scrollTop = 0;
+    if (!reduced.matches) {
+      if (previous !== undefined) active.classList.add(page > previous ? 'fin-f' : 'fin-b');
+      // Resolve the initial reveal and SVG states before activating their transitions.
+      void active.offsetWidth;
+    }
+    active.classList.add('on');
+    currentTitle.title = currentTitle.textContent = links[page].querySelector('.lesson-name').textContent;
+    currentPage.textContent = String(page + 1).padStart(2, '0');
+    links[page].setAttribute('aria-current', 'page');
+    if (revealChapter) {
+      for (let chapter = links[page].closest('.chapter'); chapter; chapter = chapter.parentElement.closest('.chapter')) {
+        chapter.open = true;
+      }
+    }
+    revealContentsRow();
+
+    const note = active.dataset.note || '';
+    notes.textContent = note;
+    if (!note) notes.classList.remove('on');
+    store(':position', page);
+    try { history.replaceState(null, '', `#${page + 1}`); }
+    catch { /* Some browsers restrict history on local files. */ }
+  }
+
+  function currentContentsRow() {
+    let row = links[page];
+    for (let chapter = row.closest('.chapter'); chapter; chapter = chapter.parentElement.closest('.chapter')) {
+      if (!chapter.open) row = chapter.querySelector('summary');
+    }
+    return row;
+  }
+
+  function revealContentsRow() {
+    if (!toc.open || page === undefined || (!narrow.matches && document.body.classList.contains('contents-collapsed'))) return;
+    const row = currentContentsRow().getBoundingClientRect();
+    const list = contentsList.getBoundingClientRect();
+    if (row.top < list.top) contentsList.scrollTop += row.top - list.top;
+    else if (row.bottom > list.bottom) contentsList.scrollTop += row.bottom - list.bottom;
+  }
+
+  const minContentsWidth = Number(contentsResize.getAttribute('aria-valuemin'));
+  const maxContentsWidth = Number(contentsResize.getAttribute('aria-valuemax'));
+  let dragPointer = null;
+
+  function setContentsWidth(width) {
+    const adjusted = Math.min(maxContentsWidth, Math.max(minContentsWidth, Math.round(width)));
+    contentsResize.setAttribute('aria-valuenow', String(adjusted));
+    document.body.style.setProperty('--contents-width', adjusted + 'px');
+    return adjusted;
+  }
+
+  function setContentsCollapsed(collapsed) {
+    document.body.classList.toggle('contents-collapsed', collapsed);
+    contentsToggle.setAttribute('aria-expanded', String(!collapsed));
+    const label = collapsed ? '목차 펼치기' : '목차 접기';
+    contentsToggle.setAttribute('aria-label', label);
+    contentsToggle.title = label + ' (Ctrl+B)';
+    contentsToggle.firstElementChild.textContent = collapsed ? '›' : '‹';
+    if (!collapsed) revealContentsRow();
+  }
+
+  const savedContentsWidth = read(':contents-width');
+  if (Number.isFinite(savedContentsWidth)) setContentsWidth(savedContentsWidth);
+  setContentsCollapsed(read(':contents-collapsed') === true);
+
+  function toggleContents() {
+    if (narrow.matches) {
+      toc.open = !toc.open;
+      if (!toc.open && toc.contains(document.activeElement)) tocSummary.focus();
+      return;
+    }
+    const collapsed = contentsToggle.getAttribute('aria-expanded') === 'true';
+    setContentsCollapsed(collapsed);
+    store(':contents-collapsed', collapsed);
+    if (collapsed && toc.contains(document.activeElement)) contentsToggle.focus();
+  }
+  contentsToggle.addEventListener('click', toggleContents);
+  contentsResize.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    contentsResize.focus({ preventScroll: true });
+    dragPointer = event.pointerId;
+    contentsResize.setPointerCapture(dragPointer);
+  });
+  contentsResize.addEventListener('pointermove', event => {
+    if (event.pointerId === dragPointer) setContentsWidth(event.clientX);
+  });
+  contentsResize.addEventListener('lostpointercapture', event => {
+    if (event.pointerId !== dragPointer) return;
+    dragPointer = null;
+    store(':contents-width', Number(contentsResize.getAttribute('aria-valuenow')));
+    revealContentsRow();
+  });
+  contentsResize.addEventListener('keydown', event => {
+    const width = contents.offsetWidth;
+    const target = { ArrowLeft: width - 24, ArrowRight: width + 24, Home: minContentsWidth, End: maxContentsWidth }[event.key];
+    if (!Number.isFinite(target)) return;
+    event.preventDefault();
+    store(':contents-width', setContentsWidth(target));
+    revealContentsRow();
+  });
+
+  function setContentsLayout() {
+    toc.open = !narrow.matches;
+    if (!narrow.matches && !document.body.style.getPropertyValue('--contents-width')) {
+      const width = contents.offsetWidth;
+      if (!document.body.classList.contains('contents-collapsed')) contentsResize.setAttribute('aria-valuenow', String(width));
+    }
+  }
+  toc.addEventListener('toggle', revealContentsRow);
+  narrow.addEventListener('change', setContentsLayout);
+  setContentsLayout();
+  toc.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const index = links.indexOf(link);
+    if (index < 0) return;
+    event.preventDefault();
+    show(index);
+    if (narrow.matches) {
+      toc.open = false;
+      tocSummary.focus();
+    }
+  });
+
+  addEventListener('hashchange', () => {
+    const index = hashIndex();
+    if (Number.isFinite(index)) show(index);
+  });
+
+  deck.addEventListener('click', event => {
+    if (laserOn() && event.detail > 0) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    const row = event.target.closest('.chkrow');
+    if (row) row.setAttribute('aria-pressed', String(row.classList.toggle('done')));
+  }, true);
+
+  function toggleEditing() {
+    editing = !editing;
+    document.body.classList.toggle('editing', editing);
+    deck.querySelectorAll('.ttl,.tx,.nm,.big,.big2,.sub,.sub2,.s,.chip,.box').forEach(field => {
+      if (editing) field.setAttribute('contenteditable', 'plaintext-only');
+      else field.removeAttribute('contenteditable');
+    });
+    if (editing) {
+      announce('편집 중 · E 또는 Esc로 저장');
+      return;
+    }
+    const changes = panels.map((panel, i) => {
+      const html = panel.innerHTML;
+      return html === original[i] ? null : { original: original[i], html };
+    });
+    announce(store(':edits', changes) ? '저장했습니다' : '이 브라우저에 저장할 수 없습니다');
+  }
+
+  const laser = document.querySelector('#laser');
+  const ink = document.querySelector('#ink');
+  const ctx = ink.getContext('2d');
+  const strokes = [];
+  const lifetime = 780;
+  let pointer;
+  let drawing = null;
+  let stroke;
+  let frame = null;
+
+  function fitInk() {
+    const scale = devicePixelRatio;
+    ink.width = Math.round(innerWidth * scale);
+    ink.height = Math.round(innerHeight * scale);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+  }
+  fitInk();
+  addEventListener('resize', fitInk);
+
+  function clearInk() {
+    endStroke();
+    strokes.length = 0;
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+  }
+
+  function paint(now) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    let visible = false;
+    for (let i = strokes.length - 1; i >= 0; i--) {
+      const points = strokes[i];
+      while (points.length > 1 && now - points[1].time >= lifetime) points.shift();
+      if (points !== stroke && now - points.at(-1).time >= lifetime) {
+        strokes.splice(i, 1);
+        continue;
+      }
+      for (let j = 1; j < points.length; j++) {
+        const from = points[j - 1];
+        const to = points[j];
+        const opacity = reduced.matches ? 1 : Math.min(1, 1 - (now - to.time) / lifetime);
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
+        ctx.globalAlpha = .28 * opacity;
+        ctx.lineWidth = 5.1;
+        ctx.strokeStyle = '#ff405c';
+        ctx.stroke();
+        ctx.globalAlpha = opacity;
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = '#ff3854';
+        ctx.stroke();
+        visible = true;
+      }
+    }
+    ctx.globalAlpha = 1;
+    frame = visible ? requestAnimationFrame(paint) : null;
+  }
+
+  function laserOn() { return document.body.classList.contains('laser-mode'); }
+
+  function placeLaser(event) {
+    const { clientX: x, clientY: y, pointerType } = event;
+    const { left, top, right, bottom } = deck.getBoundingClientRect();
+    const inside = x >= left && x < right && y >= top && y < bottom;
+    laser.hidden = !inside || (pointerType === 'touch' && drawing === null);
+    if (!laser.hidden) laser.style.transform = `translate(${x}px, ${y}px)`;
+    return inside;
+  }
+
+  function endStroke() {
+    const id = drawing;
+    drawing = null;
+    stroke = null;
+    if (id !== null && deck.hasPointerCapture(id)) deck.releasePointerCapture(id);
+  }
+
+  function mark(event) {
+    if (!stroke) stroke = [];
+    if (stroke.length === 1) strokes.push(stroke);
+    stroke.push({ x: event.clientX, y: event.clientY, time: performance.now() });
+    if (frame === null && stroke.length > 1) frame = requestAnimationFrame(paint);
+  }
+
+  deck.addEventListener('pointermove', event => {
+    if (!event.isPrimary) return;
+    pointer = event;
+    if (!laserOn()) return;
+    const inside = placeLaser(event);
+    if (drawing !== event.pointerId) return;
+    if (inside) mark(event);
+    else stroke = null;
+  });
+  deck.addEventListener('pointerleave', event => {
+    if (!event.isPrimary) return;
+    pointer = null;
+    laser.hidden = true;
+  });
+  deck.addEventListener('pointerdown', event => {
+    if (!laserOn() || !event.isPrimary || event.button !== 0 || drawing !== null) return;
+    event.preventDefault();
+    drawing = event.pointerId;
+    deck.setPointerCapture(drawing);
+    placeLaser(event);
+    mark(event);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    deck.addEventListener(type, event => {
+      if (event.pointerId !== drawing) return;
+      if (type === 'pointerup' && placeLaser(event)) mark(event);
+      endStroke();
+      if (type !== 'pointerup' || event.pointerType === 'touch') laser.hidden = true;
+    });
+  }
+  addEventListener('blur', () => {
+    pointer = null;
+    laser.hidden = true;
+    endStroke();
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented) return;
+    const pressed = event.key.toLowerCase();
+    const focused = event.target;
+    if (event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey && !event.isComposing &&
+        (pressed === 'b' || event.code === 'KeyB')) {
+      if (focused.isContentEditable || focused.closest('input,textarea,select,form')) return;
+      event.preventDefault();
+      if (!event.repeat) toggleContents();
+      return;
+    }
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+    if (editing && pressed === 'escape') {
+      event.preventDefault();
+      toggleEditing();
+      return;
+    }
+    if (focused.isContentEditable || focused.closest('input,textarea,select,form')) return;
+    if (event.shiftKey && pressed.startsWith('arrow')) return;
+    const focusedChapter = toc.contains(focused) ? focused.closest('.chapter') : null;
+    if (pressed === 'arrowleft' || pressed === 'arrowright') {
+      event.preventDefault();
+      const chapter = focusedChapter ?? currentContentsRow().closest('.chapter');
+      const open = pressed === 'arrowright';
+      if (!open && focusedChapter && focused.matches('a.f')) {
+        chapter.querySelector('summary').focus();
+      }
+      chapter.open = open;
+      return;
+    }
+    const verticalArrow = pressed === 'arrowup' || pressed === 'arrowdown';
+    let target;
+    switch (pressed) {
+      case ' ':
+        if (focused.closest('a,button,summary')) return;
+        target = page + 1;
+        break;
+      case 'arrowdown': case 'pagedown': target = page + 1; break;
+      case 'arrowup': case 'pageup': target = page - 1; break;
+      case 'home': target = 0; break;
+      case 'end': target = slides.length - 1; break;
+      case 'n': if (notes.textContent) notes.classList.toggle('on'); return;
+      case 'e': toggleEditing(); return;
+      case 'l': {
+        if (event.repeat) return;
+        const enabled = document.body.classList.toggle('laser-mode');
+        if (enabled && pointer) placeLaser(pointer);
+        if (!enabled) {
+          laser.hidden = true;
+          clearInk();
+        }
+        announce(enabled ? '레이저 켬 · 드래그로 표시 · C로 지우기' : '레이저 끔');
+        return;
+      }
+      case 'c': clearInk(); return;
+      default: return;
+    }
+    event.preventDefault();
+    const previous = page;
+    show(target, { revealChapter: !verticalArrow });
+    if (verticalArrow && focusedChapter && page !== previous) {
+      currentContentsRow().focus({ preventScroll: true });
+    }
+  });
+
+  const initialHash = hashIndex();
+  const savedPage = read(':position');
+  const reloading = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  show(Number.isFinite(initialHash) ? initialHash : Number.isInteger(savedPage) ? savedPage : 0,
+    { revealChapter: !reloading });
+  // The browser can restore scroll positions after the script selects the initial slide.
+  addEventListener('pageshow', () => {
+    requestAnimationFrame(() => requestAnimationFrame(revealContentsRow));
+  });
+})();
+</script></body></html>
